@@ -1,0 +1,2402 @@
+MEDFLOW ZW
+
+Master Product Scope, Functional Requirements, Workflows, Operations & Technical Architecture
+
+Product: MedFlow ZW
+Product category: Healthcare Management, Electronic Health Records & Health Information Interoperability Platform
+Primary market: Zimbabwe
+Target market: Healthcare institutions of all sizes and types
+Product ambition: A national-scale, multi-tenant healthcare ecosystem
+Development approach: Built from scratch, modular architecture, security and compliance by design.
+
+---
+
+1. PRODUCT VISION
+
+MedFlow ZW is intended to be a comprehensive digital healthcare infrastructure platform for Zimbabwe.
+
+It should provide healthcare institutions with a unified environment to manage their clinical, administrative, financial and operational activities.
+
+The platform should not be limited to hospitals. It must accommodate:
+
+- Public and private hospitals.
+- Government and private clinics.
+- Rural health centres.
+- Medical laboratories.
+- Diagnostic and imaging centres.
+- Pharmacies.
+- Specialist medical practices.
+- General practitioners.
+- Dental practices.
+- Rehabilitation centres.
+- Maternity and maternal health facilities.
+- Mental health facilities.
+- Ambulance and emergency medical services.
+- Medical aid administrators and relevant healthcare organisations.
+- Public health authorities and approved health-sector organisations.
+
+The long-term vision is an interconnected healthcare ecosystem in which authorised institutions can securely exchange relevant patient information, coordinate referrals, share diagnostic results, maintain continuity of care and contribute to appropriately governed national health reporting.
+
+MedFlow ZW must be designed around five principles:
+
+1. Interoperability: Institutions should be able to exchange authorised healthcare information.
+2. Security: Patient information must be protected at every layer.
+3. Scalability: The architecture must support growth from individual practices to large institutional networks.
+4. Reliability: The platform must remain useful in environments with unstable or limited internet connectivity.
+5. Clinical accountability: Healthcare professionals remain responsible for clinical decisions.
+
+National-scale capability is an architectural ambition, not a claim of existing national adoption. Achieving it will require institutional partnerships, regulatory engagement, approved integrations, funding and operational capacity.
+
+---
+
+2. PLATFORM USERS AND ACCESS LEVELS
+
+The initial access model has five broad tiers.
+
+2.1 Platform Super Administrator
+
+Responsible for the overall MedFlow ecosystem.
+
+Capabilities:
+
+- View and manage registered organisations.
+- Approve, verify, activate, suspend and deactivate organisations.
+- Create and manage organisation administrators.
+- Manage platform-wide configurations.
+- Manage subscriptions and commercial arrangements.
+- Monitor system-wide health and performance.
+- Manage integrations.
+- Monitor security events.
+- Review platform audit records.
+- Manage announcements and maintenance notices.
+- Manage support requests.
+- View platform-level usage analytics.
+- Manage feature availability.
+- Manage platform-wide permissions and policies.
+- Coordinate incident response.
+
+Super administrators must not automatically receive unrestricted access to clinical records. Any exceptional access must be justified, authorised, limited and audited.
+
+2.2 Organisation Administrator
+
+Responsible for an institution or healthcare organisation.
+
+Capabilities:
+
+- Manage organisation information.
+- Create and manage facilities.
+- Create departments and service units.
+- Invite and manage staff.
+- Assign organisational roles.
+- Configure facility settings.
+- Manage working hours.
+- Configure services and prices.
+- Manage operational permissions.
+- Monitor institutional activities.
+- View institutional reports.
+- Manage local integrations.
+- Review institutional audit events.
+- Manage devices and sessions.
+- Configure notification preferences.
+
+2.3 Administrative Staff
+
+Examples:
+
+- Receptionists.
+- Registrars.
+- Cashiers.
+- Billing officers.
+- Medical records officers.
+- Procurement officers.
+- Inventory officers.
+- Human resources officers.
+- General administrative personnel.
+
+Their permissions depend on their assigned responsibilities.
+
+2.4 Clinical Personnel
+
+Examples:
+
+- Doctors.
+- Nurses.
+- Pharmacists.
+- Laboratory scientists and technicians.
+- Radiographers.
+- Specialists.
+- Dentists.
+- Midwives.
+- Clinical officers.
+- Rehabilitation professionals.
+- Other appropriately authorised healthcare practitioners.
+
+Clinical access must be based on professional credentials, assigned responsibilities, facility relationships and clinical privileges.
+
+2.5 Patients
+
+Patient capabilities:
+
+- Register and manage their profiles.
+- View authorised medical information.
+- Book appointments.
+- View appointment history.
+- View prescriptions.
+- Access approved laboratory results.
+- Access authorised imaging reports.
+- View invoices and payment records.
+- Manage dependants where permitted.
+- Receive notifications.
+- Manage applicable consent preferences.
+- Submit record correction requests.
+- Request access to or copies of their records.
+- View relevant access history.
+
+The five tiers are a starting point, not a complete permission system. MedFlow must support granular role-based and attribute-based permissions.
+
+---
+
+3. PLATFORM ADMINISTRATION
+
+3.1 Super Admin Console
+
+A dedicated control centre for MedFlow operations.
+
+Modules:
+
+- Dashboard.
+- Organisation management.
+- Facility management.
+- User management.
+- Subscription management.
+- Billing management.
+- Platform configuration.
+- Integration management.
+- Security monitoring.
+- Audit logs.
+- Support management.
+- System announcements.
+- Analytics.
+- Incident management.
+- Feature management.
+- System health monitoring.
+
+3.2 Organisation Onboarding
+
+Workflow:
+
+1. An organisation submits an application.
+2. Organisation details are captured.
+3. Supporting documents are uploaded.
+4. Verification is conducted.
+5. The application is reviewed.
+6. The organisation is approved, rejected or returned for additional information.
+7. An organisation administrator is designated.
+8. The organisation is activated.
+9. Facilities are created.
+10. Departments and services are configured.
+11. Staff members are invited.
+12. Training and onboarding are completed.
+
+Organisation verification should capture the relevant registration, licensing and professional or institutional information required for the organisation's category.
+
+3.3 Organisation Management
+
+- Organisation profiles.
+- Registration details.
+- Ownership and management information.
+- Organisation status.
+- Multiple facilities.
+- Facility hierarchies.
+- Department structures.
+- Service configurations.
+- Operating hours.
+- Contact details.
+- Institutional policies.
+- Organisation-specific settings.
+- Subscription and contract status.
+
+3.4 Platform Configuration
+
+- Global settings.
+- Supported currencies.
+- Localisation.
+- Time zones.
+- Date and time formats.
+- Notification templates.
+- Security policies.
+- Password policies.
+- MFA requirements.
+- Session policies.
+- Data retention settings.
+- Feature flags.
+- API configurations.
+- Integration settings.
+
+---
+
+4. FACILITY AND DEPARTMENT MANAGEMENT
+
+An organisation may operate multiple healthcare facilities.
+
+Each facility should support:
+
+- Facility registration.
+- Facility identification.
+- Physical address.
+- Contact information.
+- Facility type.
+- Operating hours.
+- Departments.
+- Wards.
+- Rooms.
+- Beds.
+- Laboratories.
+- Pharmacies.
+- Imaging units.
+- Theatre units.
+- Consultation rooms.
+- Emergency units.
+- Equipment allocation.
+- Staff allocation.
+- Service availability.
+- Facility-specific prices.
+- Facility-specific operational settings.
+
+The system must support organisational hierarchies such as:
+
+Organisation → Facility → Department → Unit → Room.
+
+Users may belong to multiple facilities, but their permissions must be explicitly scoped.
+
+---
+
+5. IDENTITY, AUTHENTICATION AND ACCESS CONTROL
+
+5.1 Authentication
+
+- Account registration.
+- Invitation-based registration.
+- Secure login.
+- Password reset.
+- Email verification.
+- Phone verification where appropriate.
+- Multi-factor authentication.
+- Authenticator application support.
+- SMS one-time passwords where suitable.
+- Session management.
+- Device management.
+- Account recovery.
+- Login history.
+- Suspicious login detection.
+- Session revocation.
+- Account suspension.
+
+5.2 Authorisation
+
+Support:
+
+- Role-based access control (RBAC).
+- Attribute-based access control (ABAC).
+- Facility-scoped permissions.
+- Department-scoped permissions.
+- Patient-specific permissions.
+- Temporary permissions.
+- Delegated administration.
+- Clinical privileges.
+- Emergency break-glass access.
+
+Employment status must not automatically grant clinical authority.
+
+5.3 Professional Verification
+
+- Professional registration details.
+- Qualification records.
+- Licence information.
+- Verification status.
+- Expiry dates.
+- Supporting documents.
+- Verification history.
+- Restrictions and suspensions.
+- Credential renewal reminders.
+
+5.4 Emergency Break-Glass Access
+
+In an emergency, an authorised clinician may need temporary access to restricted patient information.
+
+The process must require:
+
+- A justified emergency reason.
+- Appropriate authentication.
+- Restricted access scope.
+- Clear identification of the accessing user.
+- Timestamped audit events.
+- Automatic expiry where appropriate.
+- Post-event review.
+
+Break-glass access must never become a general permission bypass.
+
+---
+
+6. PATIENT REGISTRY AND MASTER PATIENT INDEX
+
+The patient registry is a foundational component of MedFlow.
+
+6.1 Patient Registration
+
+Capture:
+
+- Internal patient identifier.
+- Medical record number.
+- Full name.
+- Date of birth.
+- Sex or other clinically necessary demographic information.
+- Contact information.
+- Physical address.
+- Emergency contact.
+- Next of kin.
+- Guardian information.
+- National identification information where available and appropriate.
+- Other accepted identity documents.
+- Medical aid details.
+- Preferred communication method.
+- Relevant accessibility requirements.
+
+A Zimbabwean national ID must not be the only way to register a patient.
+
+The platform must accommodate:
+
+- Zimbabwean citizens.
+- Foreign nationals.
+- Children.
+- Newborns.
+- Patients without identity documents.
+- Emergency patients whose identities are initially unknown.
+
+6.2 Patient Identification
+
+- Unique internal patient ID.
+- Facility-specific medical record numbers.
+- Identity document records.
+- Patient matching.
+- Duplicate detection.
+- Potential duplicate review.
+- Record merging.
+- Record separation where an incorrect merge is identified.
+- Patient transfer.
+- Patient archival.
+
+6.3 Master Patient Index
+
+The MPI should help identify the same patient across different facilities without assuming that two similar names represent the same person.
+
+Matching can use authorised combinations of:
+
+- Names.
+- Date of birth.
+- Contact information.
+- Identity document references.
+- Existing medical record numbers.
+- Other approved identifiers.
+
+Potential matches must be reviewed rather than automatically merged when confidence is insufficient.
+
+---
+
+7. PATIENT PORTAL
+
+A patient-facing web and mobile experience.
+
+Features:
+
+- Patient registration.
+- Secure login.
+- Profile management.
+- Medical history.
+- Allergies.
+- Diagnoses.
+- Medication history.
+- Prescriptions.
+- Laboratory results.
+- Imaging reports.
+- Appointment booking.
+- Appointment history.
+- Referral information.
+- Admission and discharge summaries.
+- Invoices.
+- Payment records.
+- Medical aid information.
+- Notifications.
+- Consent management.
+- Dependant management.
+- Record access history.
+- Record correction requests.
+- Medical record access requests.
+- Downloadable authorised documents.
+
+Patients must only see information they are legally and appropriately entitled to access.
+
+---
+
+8. APPOINTMENT AND QUEUE MANAGEMENT
+
+8.1 Appointment Management
+
+- Appointment creation.
+- Online booking.
+- Reception booking.
+- Walk-in registration.
+- Clinician availability.
+- Department availability.
+- Appointment types.
+- Appointment duration.
+- Rescheduling.
+- Cancellation.
+- Waiting lists.
+- Recurring appointments.
+- Referral appointments.
+- Appointment reminders.
+- No-show tracking.
+- Appointment history.
+
+8.2 Queue Management
+
+- Patient check-in.
+- Queue number generation.
+- Department queues.
+- Clinician queues.
+- Priority classification.
+- Waiting-time tracking.
+- Queue status.
+- Queue reassignment.
+- Queue notifications.
+- Queue analytics.
+
+The queue system must distinguish routine appointment order from clinical urgency.
+
+---
+
+9. ELECTRONIC HEALTH RECORDS
+
+The EHR is one of the platform's central modules.
+
+9.1 Patient Medical History
+
+- Previous diagnoses.
+- Allergies.
+- Medication history.
+- Previous procedures.
+- Surgical history.
+- Family history.
+- Social history.
+- Immunisation history.
+- Previous admissions.
+- Chronic conditions.
+- Relevant medical documents.
+
+9.2 Clinical Encounters
+
+Each encounter should support:
+
+- Presenting complaint.
+- History of presenting illness.
+- Review of systems.
+- Physical examination.
+- Vital signs.
+- Clinical observations.
+- Assessment.
+- Differential diagnoses.
+- Confirmed diagnoses.
+- Treatment plan.
+- Investigations.
+- Prescriptions.
+- Referrals.
+- Follow-up instructions.
+- Clinical attachments.
+- Clinician notes.
+
+9.3 Vital Signs and Observations
+
+Examples:
+
+- Blood pressure.
+- Heart rate.
+- Respiratory rate.
+- Temperature.
+- Oxygen saturation.
+- Height.
+- Weight.
+- BMI.
+- Blood glucose.
+- Other clinically appropriate observations.
+
+Observations should include measurement time, units, source, recorder and relevant context.
+
+9.4 Clinical Documentation
+
+- Draft notes.
+- Saved notes.
+- Signed notes.
+- Clinical amendments.
+- Addenda.
+- Version history.
+- Author identification.
+- Timestamps.
+- Electronic signatures where legally valid.
+- Clinical document templates.
+
+Signed clinical records should not be silently overwritten. Corrections must preserve the original record and the amendment history.
+
+---
+
+10. TRIAGE AND EMERGENCY CARE
+
+Features:
+
+- Emergency patient registration.
+- Unknown patient registration.
+- Emergency identification.
+- Triage assessment.
+- Configurable triage categories.
+- Priority assignment.
+- Vital signs.
+- Emergency observations.
+- Escalation.
+- Emergency queues.
+- Resuscitation tracking.
+- Emergency medication records.
+- Emergency investigations.
+- Ambulance handover.
+- Emergency disposition.
+- Admission or discharge.
+
+Clinical triage protocols must be approved and configured by qualified clinical governance personnel.
+
+---
+
+11. PRESCRIPTION AND MEDICATION MANAGEMENT
+
+11.1 Prescription Creation
+
+A prescription should capture:
+
+- Patient.
+- Prescriber.
+- Medicine.
+- Generic name.
+- Brand name where applicable.
+- Strength.
+- Dosage form.
+- Dose.
+- Route.
+- Frequency.
+- Duration.
+- Quantity.
+- Refill instructions.
+- Special instructions.
+- Prescription date.
+- Expiry or validity information where applicable.
+- Clinical indication where appropriate.
+
+11.2 Prescription Safety
+
+- Allergy checks.
+- Duplicate medication checks.
+- Drug interaction checks.
+- Dose validation.
+- Relevant contraindication warnings.
+- Prescription history.
+- Medication reconciliation.
+- Prescription cancellation.
+- Renewal requests.
+- Prescriber verification.
+- Controlled medicine restrictions.
+
+Safety alerts must be based on reliable, maintained clinical information and should not be presented as infallible.
+
+11.3 Electronic Prescribing
+
+- Digitally signed prescriptions.
+- Prescription transmission to an authorised pharmacy.
+- Prescription validation.
+- Dispensing status.
+- Partial dispensing.
+- Refill management.
+- Cancellation.
+- Prescription history.
+
+The integration architecture must support locally approved Zimbabwean systems. US-specific services such as Surescripts must not be assumed to operate in Zimbabwe.
+
+---
+
+12. PHARMACY AND INVENTORY MANAGEMENT
+
+12.1 Medicine Catalogue
+
+- Generic medicines.
+- Brand medicines.
+- Strengths.
+- Dosage forms.
+- Units.
+- Product codes.
+- Manufacturers.
+- Suppliers.
+- Storage requirements.
+- Controlled medicine classifications where applicable.
+
+12.2 Stock Management
+
+- Stock registration.
+- Batch tracking.
+- Expiry dates.
+- Stock quantities.
+- Stock locations.
+- Goods received.
+- Purchase orders.
+- Stock transfers.
+- Stock adjustments.
+- Stock reservations.
+- Stock reconciliation.
+- Damaged stock.
+- Expired stock.
+- Returns.
+- Reorder levels.
+- Low-stock alerts.
+- Stock valuation.
+- Consumption reporting.
+
+12.3 Dispensing
+
+- Prescription validation.
+- Patient verification.
+- Pharmacist verification.
+- Medicine availability.
+- Batch selection.
+- Quantity dispensed.
+- Partial dispensing.
+- Dispensing instructions.
+- Dispensing history.
+- Returns.
+- Dispensing cancellation where appropriate.
+
+12.4 Inventory Ledger
+
+Stock must be maintained through a traceable movement ledger.
+
+Do not rely on a manually editable quantity field as the only source of truth.
+
+Every stock movement should record:
+
+- Product.
+- Quantity.
+- Movement type.
+- Source location.
+- Destination location.
+- Batch.
+- User.
+- Timestamp.
+- Reason.
+- Related transaction.
+
+---
+
+13. LABORATORY INFORMATION MANAGEMENT
+
+13.1 Test Catalogue
+
+- Test names.
+- Test codes.
+- Test categories.
+- Specimen types.
+- Collection requirements.
+- Reference ranges.
+- Units.
+- Turnaround targets.
+- Pricing.
+- Processing instructions.
+
+13.2 Laboratory Orders
+
+- Clinician test requests.
+- Patient identification.
+- Requested investigations.
+- Clinical indication.
+- Priority.
+- Collection instructions.
+- Ordering clinician.
+- Facility.
+- Order status.
+
+13.3 Specimen Management
+
+- Specimen registration.
+- Barcode generation.
+- Collection.
+- Labelling.
+- Collection timestamps.
+- Collector identification.
+- Specimen tracking.
+- Rejection.
+- Recollection.
+- Storage and handling information.
+
+13.4 Laboratory Processing
+
+- Work queues.
+- Technician assignment.
+- Test processing.
+- Result entry.
+- Quality control.
+- Result validation.
+- Result approval.
+- Critical result alerts.
+- Report generation.
+- Result correction.
+- Result history.
+
+13.5 External Laboratory Integration
+
+- External test requests.
+- External result reception.
+- Result validation.
+- Document attachments.
+- Status tracking.
+- Integration error handling.
+
+---
+
+14. RADIOLOGY AND MEDICAL IMAGING
+
+Features:
+
+- Imaging requests.
+- Imaging catalogue.
+- Modality management.
+- Scheduling.
+- Patient preparation.
+- Imaging acquisition records.
+- Radiographer assignment.
+- Radiologist assignment.
+- Reporting.
+- Critical finding alerts.
+- Imaging history.
+- Report attachments.
+- Image viewing.
+- Image comparisons.
+- DICOM support.
+- PACS integration.
+
+The platform should be capable of integrating with established imaging infrastructure rather than attempting to replace specialised imaging systems unnecessarily.
+
+---
+
+15. INPATIENT AND WARD MANAGEMENT
+
+15.1 Admission
+
+- Admission requests.
+- Admission approval.
+- Admission registration.
+- Admission diagnosis.
+- Attending clinician.
+- Admission documents.
+- Ward assignment.
+
+15.2 Bed Management
+
+- Ward registration.
+- Room registration.
+- Bed registration.
+- Bed availability.
+- Bed reservation.
+- Bed allocation.
+- Bed transfers.
+- Cleaning status.
+- Isolation status.
+- Bed occupancy analytics.
+
+15.3 Ward Management
+
+- Nursing observations.
+- Doctor's rounds.
+- Care plans.
+- Medication administration records.
+- Intake and output.
+- Clinical notes.
+- Treatment progress.
+- Patient monitoring.
+- Escalation.
+- Ward transfers.
+
+15.4 Discharge
+
+- Discharge planning.
+- Discharge approval.
+- Discharge diagnosis.
+- Discharge summary.
+- Medication reconciliation.
+- Prescriptions.
+- Follow-up instructions.
+- Referral arrangements.
+- Billing clearance where applicable.
+- Discharge documentation.
+
+---
+
+16. THEATRE AND SURGICAL MANAGEMENT
+
+Features:
+
+- Surgical requests.
+- Theatre scheduling.
+- Operating room management.
+- Pre-operative assessments.
+- Anaesthesia assessments.
+- Consent documentation.
+- Surgical team allocation.
+- Procedure records.
+- Intra-operative documentation.
+- Surgical supplies.
+- Post-operative observations.
+- Recovery management.
+- Theatre utilisation.
+- Surgical outcome records.
+
+---
+
+17. BILLING, PAYMENTS AND MEDICAL AID
+
+17.1 Institutional Billing
+
+- Service catalogue.
+- Consultation charges.
+- Procedure charges.
+- Laboratory charges.
+- Imaging charges.
+- Pharmacy charges.
+- Admission charges.
+- Theatre charges.
+- Other institutional charges.
+
+17.2 Invoicing
+
+- Invoice generation.
+- Invoice numbering.
+- Patient accounts.
+- Corporate accounts.
+- Adjustments.
+- Discounts.
+- Credit notes.
+- Refunds.
+- Outstanding balances.
+- Receipts.
+- Statements.
+
+17.3 Currency Management
+
+Support at least:
+
+- United States Dollar (USD).
+- Zimbabwe Gold (ZiG).
+
+Transactions must preserve their original currency. Do not silently convert balances or combine different currencies without an explicit, recorded exchange-rate process.
+
+17.4 Payments
+
+Potential methods:
+
+- Cash.
+- Bank transfer.
+- Card payments.
+- Mobile money.
+- Approved payment gateways.
+- Other institutionally supported methods.
+
+17.5 Medical Aid
+
+- Medical aid provider records.
+- Membership information.
+- Eligibility verification.
+- Benefit information.
+- Claim preparation.
+- Claim submission.
+- Claim tracking.
+- Rejections.
+- Resubmissions.
+- Reconciliation.
+- Payment records.
+
+Payment and medical aid integrations must be subject to the relevant commercial, financial and regulatory approvals.
+
+17.6 Separate Commercial Ledgers
+
+MedFlow's own subscription revenue and institutional patient billing must be separate systems.
+
+A hospital's patient invoice must never be confused with the hospital's subscription payment to MedFlow.
+
+---
+
+18. PROCUREMENT AND SUPPLY CHAIN
+
+Features:
+
+- Supplier registry.
+- Supplier verification.
+- Supplier contacts.
+- Contracts.
+- Purchase requisitions.
+- Approval workflows.
+- Purchase orders.
+- Goods received notes.
+- Supplier invoices.
+- Stock receiving.
+- Stock transfers.
+- Procurement history.
+- Supplier performance.
+- Procurement analytics.
+
+The system should support procurement of medicines, consumables, equipment, reagents and general institutional supplies.
+
+---
+
+19. EQUIPMENT AND ASSET MANAGEMENT
+
+Features:
+
+- Asset registration.
+- Asset identification.
+- Serial numbers.
+- Acquisition details.
+- Asset categories.
+- Facility location.
+- Department assignment.
+- Responsible personnel.
+- Maintenance schedules.
+- Calibration schedules.
+- Repairs.
+- Service history.
+- Warranties.
+- Downtime tracking.
+- Asset utilisation.
+- Disposal records.
+
+Equipment maintenance and calibration records should be auditable.
+
+---
+
+20. AMBULANCE AND MEDICAL TRANSPORT
+
+Features:
+
+- Ambulance registration.
+- Vehicle details.
+- Crew records.
+- Vehicle availability.
+- Dispatch requests.
+- Dispatch assignment.
+- Pickup location.
+- Destination facility.
+- Patient handover.
+- Emergency documentation.
+- Trip history.
+- Fuel records.
+- Maintenance records.
+- Vehicle utilisation.
+
+---
+
+21. REFERRAL AND INTER-FACILITY COORDINATION
+
+Features:
+
+- Internal referrals.
+- External referrals.
+- Specialist referrals.
+- Hospital referrals.
+- Referral priority.
+- Referral acceptance.
+- Referral rejection.
+- Referral tracking.
+- Clinical summaries.
+- Relevant document attachments.
+- Referral status.
+- Receiving facility acknowledgement.
+- Referral outcome.
+- Follow-up.
+
+Inter-facility Transfer
+
+- Transfer request.
+- Transfer justification.
+- Receiving facility selection.
+- Receiving facility acceptance.
+- Clinical handover.
+- Transport coordination.
+- Relevant records transfer.
+- Transfer completion.
+- Follow-up.
+
+Cross-tenant information exchange must be explicitly authorised and limited to the necessary information. A referral must not give another institution unrestricted access to the sending institution's database.
+
+---
+
+22. MEDICAL RECORDS AND DOCUMENT MANAGEMENT
+
+Features:
+
+- Digital records.
+- Scanned historical records.
+- Clinical documents.
+- Laboratory reports.
+- Imaging reports.
+- Consent documents.
+- Medical certificates.
+- Discharge summaries.
+- Referral letters.
+- Document categorisation.
+- Version history.
+- Document access restrictions.
+- Digital signatures where appropriate.
+- Secure storage.
+- Record export.
+- Archiving.
+- Retention management.
+
+Documents should be stored in protected object storage, with metadata and access controls managed through the application and database.
+
+---
+
+23. PUBLIC HEALTH AND EPIDEMIOLOGY
+
+A future national-level capability.
+
+Features:
+
+- Notifiable disease reporting.
+- Communicable disease monitoring.
+- Outbreak monitoring.
+- Vaccination reporting.
+- Maternal health indicators.
+- Child health indicators.
+- Chronic disease indicators.
+- Disease trend analysis.
+- Geographic reporting.
+- Public health dashboards.
+- Approved national reporting.
+- Aggregated health statistics.
+
+Identifiable patient information and aggregated public health information must be treated differently.
+
+National reporting must follow approved reporting requirements and data-sharing arrangements.
+
+---
+
+24. MATERNAL, NEONATAL AND CHILD HEALTH
+
+Features:
+
+- Antenatal registration.
+- Pregnancy history.
+- Maternal risk information.
+- Antenatal appointments.
+- Maternal observations.
+- Pregnancy monitoring.
+- Delivery records.
+- Birth information.
+- Newborn registration.
+- Neonatal observations.
+- Postnatal care.
+- Mother-child record linking.
+- Immunisation records.
+- Growth monitoring.
+- Development monitoring.
+- Follow-up appointments.
+
+---
+
+25. CHRONIC DISEASE MANAGEMENT
+
+Support for chronic care programmes, including:
+
+- Diabetes.
+- Hypertension.
+- HIV.
+- Tuberculosis.
+- Other chronic conditions.
+
+Features:
+
+- Chronic patient registries.
+- Follow-up schedules.
+- Clinical monitoring.
+- Laboratory tracking.
+- Medication history.
+- Treatment history.
+- Adherence records.
+- Missed appointment tracking.
+- Patient education.
+- Relevant clinical indicators.
+- Longitudinal reporting.
+
+Clinical workflows and treatment guidance must follow appropriately approved Zimbabwean clinical protocols.
+
+---
+
+26. MENTAL HEALTH AND REHABILITATION
+
+Features:
+
+- Mental health assessments.
+- Psychiatric consultations.
+- Restricted clinical notes.
+- Treatment plans.
+- Referrals.
+- Therapy sessions.
+- Rehabilitation plans.
+- Progress records.
+- Follow-up.
+- Discharge summaries.
+
+Some mental health records may require additional access restrictions and confidentiality safeguards.
+
+---
+
+27. DENTAL AND SPECIALIST PRACTICE MANAGEMENT
+
+Dental
+
+- Dental patient records.
+- Tooth charts.
+- Dental assessments.
+- Treatment plans.
+- Procedures.
+- Dental imaging attachments.
+- Estimates.
+- Billing.
+- Follow-up.
+
+Specialist Practices
+
+- Specialist profiles.
+- Specialised consultation templates.
+- Specialist referrals.
+- Procedure records.
+- Clinical attachments.
+- Follow-up management.
+
+The platform should allow specialty-specific extensions without making the core EHR unnecessarily complicated.
+
+---
+
+28. WORKFORCE AND HUMAN RESOURCES
+
+Features:
+
+- Staff registry.
+- Employee profiles.
+- Professional credentials.
+- Employment status.
+- Facility assignment.
+- Department assignment.
+- Role assignment.
+- Shift scheduling.
+- Rosters.
+- Attendance.
+- Leave records.
+- Training records.
+- Credential expiry reminders.
+- Clinical privileges.
+- Offboarding.
+- Staff activity reporting.
+
+HR permissions and clinical permissions must remain separate.
+
+---
+
+29. INTEROPERABILITY AND HEALTH INFORMATION EXCHANGE
+
+This is one of MedFlow's most important long-term capabilities.
+
+The platform must be designed to communicate with external healthcare systems.
+
+29.1 Standards
+
+Prioritise:
+
+- HL7 FHIR.
+- Appropriate HL7 messaging where required.
+- DICOM for imaging.
+- Standardised terminology and coding systems where licensed and appropriate.
+- Versioned REST APIs.
+- Secure webhooks.
+- Document exchange.
+
+29.2 FHIR Resource Support
+
+Potential resources include:
+
+- Patient.
+- Practitioner.
+- PractitionerRole.
+- Organization.
+- Location.
+- Encounter.
+- Observation.
+- Condition.
+- AllergyIntolerance.
+- MedicationRequest.
+- MedicationDispense.
+- ServiceRequest.
+- DiagnosticReport.
+- Appointment.
+- DocumentReference.
+- Consent.
+- CarePlan.
+- Procedure.
+- Coverage.
+
+29.3 Interoperability Operations
+
+- Patient matching.
+- Identity mapping.
+- Organisation mapping.
+- Facility mapping.
+- Practitioner mapping.
+- Terminology mapping.
+- Data validation.
+- Message transformation.
+- Duplicate detection.
+- Integration queues.
+- Retry handling.
+- Dead-letter queues.
+- Integration monitoring.
+- Consent checks.
+- Provenance tracking.
+- Data exchange audit.
+
+29.4 Potential External Integrations
+
+Subject to availability, approval and technical feasibility:
+
+- Ministry of Health and Child Care systems.
+- Approved national health information exchange infrastructure.
+- DHIS2.
+- Medical aid providers.
+- Payment providers.
+- SMS and email providers.
+- External pharmacies.
+- External laboratories.
+- PACS systems.
+- Professional registration systems.
+- Approved identity verification services.
+- Accounting systems.
+
+Every integration must have a defined owner, purpose, scope, authentication method, failure-handling process and audit requirements.
+
+---
+
+30. API AND DEVELOPER ECOSYSTEM
+
+MedFlow should eventually provide a controlled developer ecosystem.
+
+Features:
+
+- Versioned APIs.
+- OpenAPI documentation.
+- OAuth/OIDC authentication.
+- API keys where appropriate.
+- Service accounts.
+- Permission scopes.
+- Rate limits.
+- Webhooks.
+- Event subscriptions.
+- Integration sandbox.
+- API analytics.
+- Credential revocation.
+- Request signing.
+- Idempotency.
+- API audit logs.
+
+Third-party integrations must not bypass MedFlow's tenant and permission controls.
+
+---
+
+31. NOTIFICATION SYSTEM
+
+Notification channels:
+
+- In-app notifications.
+- SMS.
+- Email.
+- Push notifications.
+
+Notification events:
+
+- Appointment confirmation.
+- Appointment reminder.
+- Appointment cancellation.
+- Prescription availability.
+- Laboratory result availability.
+- Referral updates.
+- Admission notification.
+- Discharge notification.
+- Payment confirmation.
+- Invoice reminders.
+- Low-stock alerts.
+- Credential expiry.
+- Security alerts.
+- Maintenance notices.
+- Integration failures.
+
+Sensitive clinical information should not be exposed through ordinary SMS or insecure notification channels.
+
+The system should support:
+
+- Notification preferences.
+- Delivery tracking.
+- Retry handling.
+- Failed delivery reporting.
+- Template management.
+- User opt-in and opt-out where appropriate.
+
+---
+
+32. ANALYTICS AND REPORTING
+
+Institutional Analytics
+
+- Patient volumes.
+- Appointment statistics.
+- Waiting times.
+- Consultation volumes.
+- Admission rates.
+- Bed occupancy.
+- Laboratory turnaround times.
+- Pharmacy consumption.
+- Stock shortages.
+- Revenue.
+- Outstanding balances.
+- Staff utilisation.
+- Theatre utilisation.
+- Referral statistics.
+- Operational performance.
+
+Platform Analytics
+
+- Registered organisations.
+- Active facilities.
+- Active users.
+- Platform usage.
+- Subscription performance.
+- Integration health.
+- System performance.
+- Error rates.
+- Security events.
+- Service availability.
+
+National-Level Analytics
+
+Subject to lawful access and approved governance:
+
+- Aggregated disease indicators.
+- Regional trends.
+- Public health reporting.
+- Facility utilisation.
+- Healthcare service indicators.
+- Epidemiological dashboards.
+
+Analytics must respect access permissions and must not expose identifiable patient information to users who are not authorised to see it.
+
+---
+
+33. ARTIFICIAL INTELLIGENCE CAPABILITIES
+
+AI should be introduced carefully, with clear boundaries.
+
+Potential features:
+
+Clinical Assistance
+
+- Clinical documentation drafts.
+- Medical coding suggestions.
+- Relevant information retrieval.
+- Clinical record summarisation.
+- Patient history summarisation.
+
+Administrative Assistance
+
+- Appointment assistance.
+- Patient communication drafts.
+- Document classification.
+- Data extraction.
+- Administrative workflow automation.
+
+Operational Intelligence
+
+- Appointment demand forecasting.
+- Inventory forecasting.
+- Stock anomaly detection.
+- Operational trend analysis.
+- Resource utilisation forecasting.
+
+Analytics Assistance
+
+- Natural-language queries over authorised data.
+- Report generation.
+- Trend explanations.
+- Administrative insights.
+
+AI Safety Requirements
+
+- No autonomous diagnosis.
+- No autonomous prescribing.
+- No automatic signing of clinical records.
+- No unreviewed modification of patient records.
+- Human approval for consequential clinical actions.
+- Permission-aware data access.
+- Auditable AI interactions.
+- Clear identification of generated content.
+- Appropriate evaluation and monitoring.
+- Data protection safeguards.
+
+AI output must never be treated as a substitute for professional clinical judgement.
+
+---
+
+34. OFFLINE AND LOW-CONNECTIVITY CAPABILITIES
+
+Zimbabwean connectivity conditions make this a major architectural consideration.
+
+MedFlow should support selected offline workflows.
+
+Potential capabilities:
+
+- Encrypted local storage.
+- Offline patient registration drafts.
+- Offline queue management.
+- Offline encounter drafts.
+- Cached reference catalogues.
+- Local transaction queues.
+- Synchronisation.
+- Conflict detection.
+- Retry mechanisms.
+- Synchronisation status.
+- Conflict resolution.
+- Device registration.
+- Device revocation.
+- Local data expiry.
+- Connectivity monitoring.
+
+Offline Safety Rules
+
+- High-risk actions may require online validation.
+- A newer signed clinical record must not be overwritten by an older offline copy.
+- Synchronisation must be idempotent.
+- Conflicting records must be flagged.
+- Offline data must be encrypted.
+- Lost devices must be revocable.
+- Sensitive local data must have a defined retention and deletion policy.
+
+Offline capability must be deliberately designed rather than added as an afterthought.
+
+---
+
+35. MEDFLOW COMMERCIAL OPERATIONS
+
+MedFlow is also a software business.
+
+Commercial functionality should include:
+
+- Organisation subscriptions.
+- Facility-based pricing.
+- User-based pricing where appropriate.
+- Usage-based pricing where appropriate.
+- Enterprise contracts.
+- Government procurement arrangements.
+- Subscription invoices.
+- Payment tracking.
+- Renewals.
+- Grace periods.
+- Suspension.
+- Reactivation.
+- Contract management.
+- Usage reports.
+- Customer support.
+- Service-level agreements.
+- Commercial analytics.
+
+Commercial suspension must be designed with patient safety and continuity of care in mind. A subscription dispute must not result in the destruction or unlawful withholding of clinical records.
+
+---
+
+36. PRIVACY AND DATA GOVERNANCE
+
+MedFlow will process highly sensitive personal and health information.
+
+Privacy must be built into the product from the beginning.
+
+Requirements:
+
+- Data minimisation.
+- Purpose limitation.
+- Lawful processing.
+- Consent where appropriate.
+- Clear privacy notices.
+- Patient access requests.
+- Correction requests.
+- Data portability where applicable.
+- Retention schedules.
+- Secure archival.
+- Lawful deletion.
+- Data residency assessment.
+- Cross-border transfer assessment.
+- Processor management.
+- Subprocessor management.
+- Data protection impact assessments where required.
+- Breach response.
+- Data subject rights handling.
+- Access accountability.
+- Data classification.
+
+Consent must not be treated as the only possible lawful basis for every healthcare processing activity. The appropriate legal basis depends on the activity and applicable law.
+
+---
+
+37. SECURITY ARCHITECTURE
+
+Security is a core product requirement, not a later feature.
+
+37.1 Database-Level Tenant Isolation
+
+Use PostgreSQL Row-Level Security (RLS).
+
+Requirements:
+
+- Tenant-scoped tables.
+- Explicit tenant context.
+- Transaction-scoped tenant identity.
+- RLS policies.
+- FORCE ROW LEVEL SECURITY where appropriate.
+- Restricted database application roles.
+- No unnecessary BYPASSRLS privileges.
+- No application role ownership of protected tables.
+- Composite constraints preventing cross-tenant relationships.
+- Automated isolation tests.
+
+The application layer must not be the only line of defence.
+
+37.2 Authentication Security
+
+- Strong password hashing.
+- MFA.
+- Session expiry.
+- Session revocation.
+- Secure recovery.
+- Login monitoring.
+- Brute-force protection.
+- Device management.
+
+37.3 Application Security
+
+- Input validation.
+- SQL injection protection.
+- Cross-site scripting protection.
+- CSRF protection where applicable.
+- Secure API authentication.
+- Rate limiting.
+- Secure file uploads.
+- Malware scanning where appropriate.
+- Access control checks.
+- Secrets management.
+- Dependency scanning.
+- Secure configuration.
+
+37.4 Data Security
+
+- Encryption in transit.
+- Encryption at rest.
+- Protected object storage.
+- Key management.
+- Backup encryption.
+- Access logging.
+- Data classification.
+- Secure deletion procedures.
+
+37.5 Monitoring
+
+- Security event monitoring.
+- Application error tracking.
+- Infrastructure monitoring.
+- Database monitoring.
+- Availability monitoring.
+- Integration monitoring.
+- Audit log monitoring.
+- Incident alerts.
+
+Better Stack or another suitable observability service may be considered, but logs must not expose unnecessary patient information or secrets.
+
+37.6 Backup and Disaster Recovery
+
+- Automated backups.
+- Point-in-time recovery where supported.
+- Backup encryption.
+- Backup access restrictions.
+- Restore testing.
+- Recovery time objectives.
+- Recovery point objectives.
+- Disaster recovery procedures.
+- Incident communication.
+
+---
+
+38. AUDIT AND ACCOUNTABILITY
+
+The platform must maintain reliable audit records.
+
+Examples of auditable events:
+
+- Patient record creation.
+- Patient record viewing.
+- Patient record modification.
+- Clinical note signing.
+- Clinical note amendment.
+- Prescription creation.
+- Prescription signing.
+- Medication dispensing.
+- Laboratory result approval.
+- Patient record export.
+- Referral creation.
+- Cross-facility information exchange.
+- Permission changes.
+- Staff suspension.
+- Organisation suspension.
+- Break-glass access.
+- Data export.
+- Consent changes.
+- Offline synchronisation.
+- Administrative configuration changes.
+
+Audit records should capture the actor, action, target, timestamp, tenant context, relevant outcome and appropriate source information.
+
+Audit logs must not become a second repository of unnecessary sensitive medical data.
+
+---
+
+39. LEGAL AND REGULATORY COMPLIANCE — ZIMBABWE FIRST
+
+This is a mandatory design workstream.
+
+The exact legal obligations must be verified against current legislation, regulations, regulator guidance and the actual operating model before launch.
+
+Relevant legal and regulatory areas include:
+
+Data Protection and Cybersecurity
+
+- Cyber and Data Protection Act [Chapter 12:07].
+- Applicable regulations and POTRAZ requirements.
+- Data controller and data processor obligations.
+- Applicable registration requirements.
+- Security safeguards.
+- Data subject rights.
+- Breach response.
+- Cross-border data transfers.
+
+Healthcare Regulation
+
+- Medical Services Act and applicable amendments.
+- Public Health Act.
+- Health Professions Act.
+- Medicines and Allied Substances Control Act.
+- Applicable professional and institutional licensing requirements.
+- Relevant Ministry of Health and Child Care policies and reporting requirements.
+
+Digital Transactions and Consumer Protection
+
+- Electronic Transactions and Electronic Commerce Act [Chapter 8:05].
+- Consumer Protection Act [Chapter 14:44].
+- Electronic contracting.
+- Digital records.
+- Electronic signatures where applicable.
+- Consumer-facing disclosures.
+- Subscription and payment transparency.
+
+Financial and Payment Operations
+
+- Applicable payment-system requirements.
+- Relevant Reserve Bank of Zimbabwe requirements.
+- Payment-provider agreements.
+- Medical aid and insurance requirements.
+- Tax and accounting obligations.
+- Public procurement requirements where relevant.
+
+International Jurisdictions
+
+GDPR, PIPEDA, HIPAA and other foreign regimes must only be treated as applicable where their legal scope is actually triggered.
+
+A hosting provider's location, a signed BAA or a security certification does not automatically make MedFlow compliant with every foreign or Zimbabwean law.
+
+Owner Responsibilities
+
+Before production operation, the business must establish:
+
+- Appropriate company and commercial arrangements.
+- Correct data controller and processor roles.
+- Required registrations and approvals.
+- Institutional agreements.
+- Data processing agreements.
+- Subprocessor agreements.
+- Privacy notices.
+- Terms of service.
+- Staff confidentiality arrangements.
+- Retention schedules.
+- Incident response procedures.
+- Clinical governance arrangements.
+- Professional and institutional verification processes.
+- Appropriate insurance and liability arrangements.
+- Legal review of contracts and integrations.
+
+---
+
+40. CORE DATABASE DOMAINS
+
+The database should be designed around clearly separated functional domains.
+
+1. Identity and authentication.
+2. Tenancy and organisations.
+3. Facilities and departments.
+4. Users and memberships.
+5. Roles and permissions.
+6. Patient registry.
+7. Patient identity and matching.
+8. Clinical records.
+9. Encounters and observations.
+10. Diagnoses and conditions.
+11. Allergies and medication history.
+12. Orders and prescriptions.
+13. Pharmacy and inventory.
+14. Laboratory.
+15. Radiology and imaging.
+16. Inpatient and ward management.
+17. Theatre and procedures.
+18. Billing and payments.
+19. Medical aid.
+20. Procurement.
+21. Assets and equipment.
+22. Workforce.
+23. Appointments and patient services.
+24. Referrals and transfers.
+25. Documents and records.
+26. Public health.
+27. Consent and privacy governance.
+28. Audit and security.
+29. Interoperability.
+30. Notifications.
+31. Offline synchronisation.
+32. AI governance and usage.
+33. Subscriptions and commercial operations.
+34. Support and platform operations.
+
+The full database model should accommodate these domains, but we should not create every module's production tables in the first sprint. We must establish a secure foundation that allows the domains to be added without compromising tenant isolation or data integrity.
+
+---
+
+41. COMPLETE WORKFLOW CATALOGUE
+
+The following workflows form the initial operational inventory.
+
+Platform and Organisation Workflows
+
+WF-01: Organisation registration and application.
+
+WF-02: Organisation verification and approval.
+
+WF-03: Facility creation and configuration.
+
+WF-04: Organisation administrator onboarding.
+
+WF-05: Staff invitation and onboarding.
+
+WF-06: Professional credential verification.
+
+WF-07: Role and permission assignment.
+
+WF-08: Organisation suspension and reactivation.
+
+Patient Workflows
+
+WF-09: Patient registration.
+
+WF-10: Patient identity verification.
+
+WF-11: Duplicate patient detection.
+
+WF-12: Patient record matching and merging.
+
+WF-13: Patient profile update.
+
+WF-14: Patient record access request.
+
+WF-15: Patient record correction request.
+
+WF-16: Patient record export.
+
+Appointment and Outpatient Workflows
+
+WF-17: Appointment booking.
+
+WF-18: Appointment rescheduling or cancellation.
+
+WF-19: Patient check-in.
+
+WF-20: Queue assignment.
+
+WF-21: Triage.
+
+WF-22: Clinical consultation.
+
+WF-23: Clinical documentation and signing.
+
+Diagnostics and Medication Workflows
+
+WF-24: Investigation ordering.
+
+WF-25: Specimen collection and registration.
+
+WF-26: Laboratory processing.
+
+WF-27: Laboratory result validation and approval.
+
+WF-28: Clinical result review.
+
+WF-29: Prescription creation and signing.
+
+WF-30: Pharmacy prescription validation.
+
+WF-31: Medication dispensing.
+
+Financial Workflows
+
+WF-32: Patient billing.
+
+WF-33: Payment processing and receipt generation.
+
+WF-34: Medical aid claim preparation and submission.
+
+WF-35: Refund and billing adjustment.
+
+Inpatient and Referral Workflows
+
+WF-36: Patient admission.
+
+WF-37: Bed allocation.
+
+WF-38: Ward rounds and inpatient monitoring.
+
+WF-39: Theatre and surgical management.
+
+WF-40: Patient discharge.
+
+WF-41: Referral creation and acceptance.
+
+WF-42: Inter-facility transfer.
+
+WF-43: Post-discharge follow-up.
+
+Institutional Operations
+
+WF-44: Procurement and purchase order approval.
+
+WF-45: Goods receiving and stock registration.
+
+WF-46: Stock transfer and reconciliation.
+
+WF-47: Equipment maintenance and calibration.
+
+WF-48: Ambulance dispatch and handover.
+
+Security, Governance and Continuity
+
+WF-49: Patient consent capture and management.
+
+WF-50: Clinical record amendment.
+
+WF-51: Emergency break-glass access.
+
+WF-52: Security incident reporting and response.
+
+WF-53: Offline data synchronisation.
+
+WF-54: Conflict detection and resolution.
+
+WF-55: National health reporting.
+
+WF-56: User offboarding and access revocation.
+
+WF-57: Integration failure and recovery.
+
+WF-58: Backup restoration and disaster recovery.
+
+This catalogue is expandable. Every workflow must eventually have detailed steps, permissions, data requirements, error conditions and acceptance tests.
+
+---
+
+42. TECHNICAL ARCHITECTURE
+
+The initial architecture should be a modular monolith, not an unnecessarily complex collection of microservices.
+
+This allows us to develop and maintain the platform with a lean team while retaining clear module boundaries.
+
+42.1 Frontend
+
+Web application:
+
+- React.
+- TypeScript.
+- Suitable component system.
+- Responsive design.
+- Role-aware navigation.
+- Accessible interface.
+- API integration.
+
+Mobile application:
+
+- React Native.
+- Patient-facing functionality.
+- Selected clinical and operational functionality.
+- Secure local storage.
+- Offline workflows where supported.
+
+42.2 Backend
+
+- Python.
+- FastAPI.
+- SQLAlchemy.
+- Alembic.
+- Pydantic.
+- REST APIs.
+- OpenAPI documentation.
+- Background job processing.
+
+42.3 Database
+
+- PostgreSQL.
+- UUID identifiers.
+- Foreign key constraints.
+- Composite tenant constraints.
+- Row-Level Security.
+- Carefully managed transactions.
+- Database migrations.
+- Audit-oriented data structures.
+
+42.4 Authentication
+
+- Keycloak or another suitable OIDC identity provider.
+- MFA.
+- Secure sessions.
+- Role and permission integration.
+- Token validation.
+
+42.5 Background Processing
+
+- Redis.
+- Background workers.
+- Notification queues.
+- Integration queues.
+- Report generation.
+- Scheduled jobs.
+- Retry handling.
+
+42.6 File Storage
+
+- S3-compatible object storage.
+- Encryption.
+- Restricted access.
+- Signed download links.
+- File metadata.
+- Retention controls.
+- Malware scanning where appropriate.
+
+42.7 Interoperability
+
+- HL7 FHIR.
+- DICOM.
+- External API adapters.
+- Webhooks.
+- Message validation.
+- Integration monitoring.
+
+42.8 Observability
+
+- OpenTelemetry.
+- Error tracking.
+- Application monitoring.
+- Infrastructure monitoring.
+- Audit monitoring.
+- Better Stack or an appropriate alternative.
+
+42.9 Development and Deployment
+
+- Docker.
+- GitHub.
+- GitHub Actions.
+- Automated tests.
+- Database migrations.
+- Staging environment.
+- Production environment.
+- Secure deployment pipeline.
+
+---
+
+43. PLATFORM-LEVEL OPERATIONS
+
+MedFlow itself must have an operational framework.
+
+Technical Operations
+
+- Infrastructure monitoring.
+- Database maintenance.
+- Backup management.
+- Disaster recovery.
+- Application deployment.
+- Version management.
+- Vulnerability management.
+- Dependency updates.
+- Performance monitoring.
+- Capacity planning.
+- Cost monitoring.
+- Availability monitoring.
+
+Security Operations
+
+- Security event monitoring.
+- Incident triage.
+- Access reviews.
+- Credential revocation.
+- Vulnerability remediation.
+- Penetration testing.
+- Breach assessment.
+- Incident documentation.
+- Recovery procedures.
+
+Customer Operations
+
+- Organisation onboarding.
+- Customer support.
+- Technical support.
+- Training.
+- Subscription management.
+- Contract management.
+- Service-level management.
+- Customer feedback.
+- Product improvement.
+
+Integration Operations
+
+- Integration monitoring.
+- Credential rotation.
+- Failed message management.
+- Retry handling.
+- Data reconciliation.
+- API version management.
+- External provider coordination.
+
+---
+
+44. INSTITUTION-LEVEL OPERATIONS
+
+Each healthcare institution must be able to manage its own operational environment.
+
+This includes:
+
+- Staff onboarding.
+- Staff offboarding.
+- Professional credential management.
+- Department configuration.
+- Service configuration.
+- Price configuration.
+- Appointment management.
+- Patient registration.
+- Clinical records.
+- Pharmacy operations.
+- Laboratory operations.
+- Imaging operations.
+- Billing.
+- Procurement.
+- Equipment management.
+- Institutional reporting.
+- User access reviews.
+- Device management.
+- Local connectivity management.
+- Staff training.
+
+---
+
+45. CLINICAL GOVERNANCE
+
+Clinical governance must be treated as a dedicated concern.
+
+It includes:
+
+- Approved documentation standards.
+- Clinical protocols.
+- Prescription safety.
+- Critical result escalation.
+- Clinical privileges.
+- Clinical record amendments.
+- Break-glass review.
+- Clinical incident reporting.
+- Clinical complaints.
+- Clinical audit.
+- Professional accountability.
+- Quality improvement.
+
+MedFlow provides tools and workflows. It does not replace the institution's clinical governance responsibilities.
+
+---
+
+46. REQUIREMENTS TRACEABILITY
+
+Every feature must eventually be represented in a formal requirements register.
+
+Each requirement should contain:
+
+- Unique requirement ID.
+- Feature name.
+- Description.
+- Module.
+- User roles.
+- Preconditions.
+- Main workflow.
+- Alternative workflow.
+- Failure workflow.
+- Permissions.
+- Database entities.
+- API endpoints.
+- Audit events.
+- Security requirements.
+- Privacy requirements.
+- Acceptance criteria.
+- Automated tests.
+- Dependencies.
+- Priority.
+- Implementation status.
+
+Example requirement IDs:
+
+- PAT-001: Patient registration.
+- PAT-002: Duplicate patient detection.
+- EHR-001: Clinical encounter creation.
+- EHR-002: Signed clinical note.
+- SEC-001: Tenant isolation.
+- AUD-001: Patient record access audit.
+- RX-001: Prescription creation.
+- PHARM-001: Medication dispensing.
+- LAB-001: Laboratory request.
+- INT-001: FHIR data exchange.
+
+This register will prevent important requirements from disappearing during development.
+
+---
+
+47. IMPLEMENTATION STRATEGY
+
+The full scope is the target architecture and product vision. Implementation should be staged.
+
+Sprint 0 — Secure Foundation
+
+Establish:
+
+- Repository structure.
+- FastAPI application.
+- PostgreSQL connection.
+- SQLAlchemy configuration.
+- Alembic migrations.
+- Environment configuration.
+- Secure tenant context.
+- Organisation foundation.
+- Facility foundation.
+- User identity foundation.
+- Organisation memberships.
+- Roles and permissions foundation.
+- PostgreSQL RLS policies.
+- Audit foundation.
+- Automated security tests.
+- Cross-tenant isolation tests.
+- Docker development environment.
+- CI test pipeline.
+
+Phase 1 — Platform Administration
+
+- Super Admin Console.
+- Organisation onboarding.
+- Facility management.
+- User management.
+- Role management.
+- Subscription foundations.
+- Platform audit.
+
+Phase 2 — Patient Registry and EHR
+
+- Patient registration.
+- Master Patient Index.
+- Patient matching.
+- Patient records.
+- Clinical encounters.
+- Observations.
+- Diagnoses.
+- Clinical documentation.
+- Audit trails.
+
+Phase 3 — Outpatient Operations
+
+- Appointments.
+- Queues.
+- Check-in.
+- Triage.
+- Consultation workflows.
+- Patient portal foundations.
+
+Phase 4 — Diagnostics
+
+- Laboratory.
+- Specimen tracking.
+- Result management.
+- Imaging orders.
+- Radiology reports.
+- External diagnostic integrations.
+
+Phase 5 — Pharmacy and Inventory
+
+- Medicine catalogue.
+- Prescriptions.
+- Dispensing.
+- Inventory ledger.
+- Stock management.
+- Procurement.
+
+Phase 6 — Inpatient Operations
+
+- Admissions.
+- Beds.
+- Wards.
+- Nursing observations.
+- Medication administration.
+- Theatre.
+- Discharge.
+
+Phase 7 — Financial Operations
+
+- Institutional billing.
+- Payments.
+- Medical aid.
+- Financial reporting.
+- MedFlow subscription operations.
+
+Phase 8 — Patient Services and Interoperability
+
+- Referrals.
+- Transfers.
+- Patient mobile application.
+- FHIR interfaces.
+- External integrations.
+- Notification ecosystem.
+
+Phase 9 — National Ecosystem Capabilities
+
+- Approved institutional networks.
+- Public health reporting.
+- National-level analytics.
+- Broader interoperability.
+- Government and institutional partnerships.
+
+Phase 10 — Advanced Capabilities
+
+- Offline-first workflows.
+- AI assistance.
+- Advanced analytics.
+- Predictive operational tools.
+- Developer ecosystem.
+
+The exact sequencing will be adjusted based on available resources, pilot feedback, regulatory requirements and technical dependencies.
+
+---
+
+48. NON-NEGOTIABLE ENGINEERING PRINCIPLES
+
+1. Tenant isolation must be enforced at database level.
+2. The application must follow least-privilege access.
+3. Clinical records must preserve their history.
+4. Patient identity must not depend exclusively on national ID.
+5. All sensitive operations must be auditable.
+6. Cross-institution access must be explicitly authorised.
+7. Financial transactions must preserve currency and transaction history.
+8. Stock movements must be traceable.
+9. Clinical decisions remain under qualified human authority.
+10. Interoperability must be designed into the architecture.
+11. Offline functionality must not compromise data integrity.
+12. Security must be implemented from the beginning.
+13. Privacy must be built into workflows.
+14. Compliance must be assessed against the actual jurisdictions and business model.
+15. The platform must be maintainable by a lean development team.
+16. Modules must have clear boundaries.
+17. APIs must be versioned.
+18. Database migrations must be controlled.
+19. Automated tests must cover security-critical behaviour.
+20. Backups must be tested, not merely scheduled.
+
+---
+
+49. THE DEFINITION OF A COMPLETE MEDFLOW FEATURE
+
+A feature is not complete simply because its interface exists.
+
+Every feature must eventually have:
+
+1. A defined purpose.
+2. A defined user.
+3. A defined permission model.
+4. A documented workflow.
+5. Database entities.
+6. API endpoints.
+7. Input validation.
+8. Error handling.
+9. Audit events.
+10. Privacy controls.
+11. Security tests.
+12. Acceptance criteria.
+13. User interface.
+14. Documentation.
+15. Operational monitoring where necessary.
+
+For clinical features, add:
+
+- Clinical governance review.
+- Appropriate terminology.
+- Clinical safety validation.
+- Professional accountability.
+- Relevant approval and deployment requirements.
+
+---
+
+50. FINAL PRODUCT DEFINITION
+
+MedFlow ZW is intended to become a comprehensive, modular, multi-tenant healthcare management and interoperability platform designed for Zimbabwe.
+
+It should provide institutions with the infrastructure to manage patients, staff, clinical records, appointments, diagnoses, prescriptions, laboratories, pharmacies, imaging, admissions, billing, procurement, equipment, referrals and institutional operations.
+
+At the same time, it should provide a secure foundation for inter-facility coordination, approved health information exchange, public health reporting, patient access and future AI-assisted healthcare administration.
+
+The product must be designed for:
+
+- Small practices.
+- Individual clinics.
+- Large hospitals.
+- Multi-facility organisations.
+- Diagnostic networks.
+- Pharmacy networks.
+- Public health institutions.
+- Potentially, a wider national healthcare ecosystem.
+
+The guiding principle: Build the complete architecture for the full vision, implement it incrementally, and never compromise security, clinical accountability or patient privacy to accelerate development.
+
+End of MedFlow ZW Master Scope Document.

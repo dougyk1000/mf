@@ -1,0 +1,6 @@
+{
+  "name": "MedFlow ZW",
+  "description": "National-scale multi-tenant healthcare management, electronic health records, and HL7 FHIR interoperability platform built for Zimbabwe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

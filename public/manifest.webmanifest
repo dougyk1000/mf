@@ -1,0 +1,52 @@
+{
+  "name": "MedFlow ZW — Zimbabwe Healthcare EHR & Patient Portal",
+  "short_name": "MedFlow ZW",
+  "description": "National-scale multi-tenant healthcare management, electronic health records, dual-currency USD/ZiG billing, offline clinic sync, and HL7 FHIR interoperability platform founded by Douglas Kowo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070D17",
+  "theme_color": "#0F766E",
+  "lang": "en-ZW",
+  "categories": ["medical", "health", "healthcare", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/aistudio/1797224824006_a51c3898.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/1797224820283_924aef44.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og-card.jpg",
+      "sizes": "1408x768",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "MedFlow ZW Healthcare Network & EHR Platform"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Patient Sign-Up & Portal",
+      "short_name": "Patients",
+      "description": "Create a personal patient account or view medical visits and prescriptions.",
+      "url": "/patients",
+      "icons": [{ "src": "/assets/aistudio/1797224824006_a51c3898.jpg", "sizes": "1024x1024" }]
+    },
+    {
+      "name": "Hospital & Staff Access",
+      "short_name": "Hospitals",
+      "description": "Facility onboarding overview and private email login link activation.",
+      "url": "/hospitals",
+      "icons": [{ "src": "/assets/aistudio/1797224824006_a51c3898.jpg", "sizes": "1024x1024" }]
+    }
+  ]
+}

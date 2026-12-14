@@ -1,0 +1,10 @@
+/* TEAM */
+Founder & Owner: Douglas Kowo
+Contact: douglasnkowo3036@gmail.com
+Location: Harare, Zimbabwe
+
+/* PLATFORM */
+Product: MedFlow ZW
+Purpose: Multi-tenant Electronic Health Records (EHR), Patient Portal, Dual-Currency USD/ZiG Billing, Offline Clinic Continuity, and HL7 FHIR Interoperability for Zimbabwe.
+Language: English (en-ZW)
+Standards: HL7 FHIR R4, ICD-10, Schema.org JSON-LD, OpenGraph, XML Sitemaps
