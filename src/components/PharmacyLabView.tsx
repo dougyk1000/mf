@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  AlertOctagon,
-  CheckCircle2,
-  FlaskConical,
-  PackagePlus,
-  Pill,
-  ScanBarcode,
-} from 'lucide-react';
+  RiSpam2Line as AlertOctagon,
+  RiCheckboxCircleLine as CheckCircle2,
+  RiFlaskLine as FlaskConical,
+  RiBox3Line as PackagePlus,
+  RiCapsuleLine as Pill,
+  RiBarcodeLine as ScanBarcode,
+} from '@remixicon/react';
 import {
   LabOrder,
   MedicineStockItem,

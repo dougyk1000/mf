@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Copy, ExternalLink, Globe, Search, Share2 } from 'lucide-react';
+import {
+  RiCheckboxCircleLine,
+  RiExternalLinkLine,
+  RiFileCopyLine,
+  RiGlobalLine,
+  RiSearchLine,
+  RiShareLine,
+} from '@remixicon/react';
 
 interface SeoRouteInfo {
   path: string;
@@ -63,14 +70,14 @@ export const SeoConsolePanel: React.FC = () => {
       label: 'XML Sitemap Index',
       path: '/sitemap.xml',
       url: seoStatus?.sitemapIndexUrl || `${origin}/sitemap.xml`,
-      note: 'Submit this primary URL in Google Search Console → Sitemaps',
+      note: 'Submit this primary URL in Google Search Console -> Sitemaps',
     },
     {
       key: 'pages',
       label: 'Pages Sitemap (with hreflang)',
       path: '/sitemap-pages.xml',
       url: seoStatus?.sitemapPagesUrl || `${origin}/sitemap-pages.xml`,
-      note: 'Indexes /, /patients, /hospitals, /interoperability, /about',
+      note: 'Indexes /, /patients, /hospitals, /interoperability, /about, /privacy, /terms',
     },
     {
       key: 'images',
@@ -84,7 +91,7 @@ export const SeoConsolePanel: React.FC = () => {
       label: 'Robots Policy',
       path: '/robots.txt',
       url: seoStatus?.robotsUrl || `${origin}/robots.txt`,
-      note: 'Allows public crawling; blocks /api/ and private ?invite= links',
+      note: 'Allows public crawling; disallows /api/, /admin/, /login, and private ?invite= links',
     },
     {
       key: 'manifest',
@@ -95,10 +102,10 @@ export const SeoConsolePanel: React.FC = () => {
     },
     {
       key: 'llms',
-      label: 'AI Search Summary (llms.txt)',
+      label: 'Optional AI Orientation (llms.txt)',
       path: '/llms.txt',
       url: seoStatus?.llmsUrl || `${origin}/llms.txt`,
-      note: 'Structured summary for AI search engines and assistants',
+      note: 'Optional orientation file for AI tools (not required for Google Search and not a ranking factor)',
     },
     {
       key: 'humans',
@@ -116,7 +123,7 @@ export const SeoConsolePanel: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-400">
-              <Search className="w-3.5 h-3.5" />
+              <RiSearchLine className="w-3.5 h-3.5" aria-hidden="true" />
               Google Search Console &amp; Bing Webmaster Tools
             </div>
             <h2 className="text-lg font-display font-semibold text-slate-900 dark:text-slate-50">
@@ -125,8 +132,9 @@ export const SeoConsolePanel: React.FC = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
               Add your live property URL below in Google Search Console. Paste your verification token (or{' '}
               <span className="font-mono">google&lt;id&gt;.html</span> filename) into{' '}
-              <strong>Settings → Secrets</strong> as <span className="font-mono">GOOGLE_SITE_VERIFICATION</span> and it
-              is automatically served on every page.
+              <strong>Settings -&gt; Secrets</strong> as <span className="font-mono">GOOGLE_SITE_VERIFICATION</span> and
+              it is automatically served on every page. Unknown URLs return true HTTP <span className="font-mono">404</span>{' '}
+              with <span className="font-mono">noindex</span>.
             </p>
           </div>
 
@@ -138,7 +146,7 @@ export const SeoConsolePanel: React.FC = () => {
                   : 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <RiCheckboxCircleLine className="w-3.5 h-3.5" aria-hidden="true" />
               {seoStatus?.googleConfigured ? 'Google Verification Active' : 'Add GOOGLE_SITE_VERIFICATION'}
             </span>
           </div>
@@ -156,7 +164,7 @@ export const SeoConsolePanel: React.FC = () => {
                 onClick={() => copyValue('prop', `${origin}/`)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer"
               >
-                <Copy className="w-3 h-3" />
+                <RiFileCopyLine className="w-3 h-3" aria-hidden="true" />
                 {copiedKey === 'prop' ? 'Copied' : 'Copy'}
               </button>
             </div>
@@ -175,7 +183,7 @@ export const SeoConsolePanel: React.FC = () => {
                 onClick={() => copyValue('smap', seoStatus?.sitemapIndexUrl || `${origin}/sitemap.xml`)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer"
               >
-                <Copy className="w-3 h-3" />
+                <RiFileCopyLine className="w-3 h-3" aria-hidden="true" />
                 {copiedKey === 'smap' ? 'Copied' : 'Copy'}
               </button>
             </div>
@@ -187,7 +195,7 @@ export const SeoConsolePanel: React.FC = () => {
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-5 space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Share2 className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+            <RiShareLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
             Social Card Preview (X, LinkedIn, WhatsApp, Discord, Facebook)
           </div>
           <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
@@ -213,8 +221,8 @@ export const SeoConsolePanel: React.FC = () => {
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-5 space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Globe className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-            Google Search Result &amp; Rich Schema Preview
+            <RiGlobalLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            Google Search Result &amp; Current Schema.org Markup
           </div>
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-1.5">
             <div className="text-xs text-slate-600 dark:text-slate-400">MedFlow ZW · {origin}</div>
@@ -234,9 +242,9 @@ export const SeoConsolePanel: React.FC = () => {
             <div className="grid grid-cols-2 gap-2">
               {[
                 'Organization (MedFlow ZW · Douglas Kowo)',
-                'WebSite (en-ZW Search Metadata)',
+                'WebSite (en-ZW Metadata)',
                 'WebApplication (HealthApplication)',
-                'FAQPage & BreadcrumbList Rich Snippets',
+                'BreadcrumbList (Public Routes)',
               ].map((item) => (
                 <div
                   key={item}
@@ -276,7 +284,7 @@ export const SeoConsolePanel: React.FC = () => {
                   onClick={() => copyValue(ep.key, ep.url)}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
-                  <Copy className="w-3 h-3" />
+                  <RiFileCopyLine className="w-3 h-3" aria-hidden="true" />
                   {copiedKey === ep.key ? 'Copied' : 'Copy URL'}
                 </button>
                 <a
@@ -285,7 +293,7 @@ export const SeoConsolePanel: React.FC = () => {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium"
                 >
-                  <ExternalLink className="w-3 h-3" />
+                  <RiExternalLinkLine className="w-3 h-3" aria-hidden="true" />
                   Open
                 </a>
               </div>

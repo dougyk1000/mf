@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import {
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  Link2,
-  Mail,
-  ShieldCheck,
-  UserPlus,
-  Users,
-  XCircle,
-} from 'lucide-react';
+  RiCheckboxCircleLine as CheckCircle2,
+  RiFileCopyLine as Copy,
+  RiExternalLinkLine as ExternalLink,
+  RiLinkM as Link2,
+  RiMailLine as Mail,
+  RiShieldCheckLine as ShieldCheck,
+  RiUserAddLine as UserPlus,
+  RiGroupLine as Users,
+  RiCloseCircleLine as XCircle,
+} from '@remixicon/react';
 import {
   InvitationRecord,
   PersonaProfile,

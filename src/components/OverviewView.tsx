@@ -1,17 +1,17 @@
 import React from 'react';
 import {
-  ArrowRight,
-  AlertTriangle,
-  Building2,
-  CheckCircle2,
-  Clock,
-  FileHeart,
-  FlaskConical,
-  HelpCircle,
-  ShieldAlert,
-  Users,
-  WifiOff,
-} from 'lucide-react';
+  RiArrowRightLine as ArrowRight,
+  RiAlertLine as AlertTriangle,
+  RiBuilding2Line as Building2,
+  RiCheckboxCircleLine as CheckCircle2,
+  RiTimeLine as Clock,
+  RiStethoscopeLine as FileHeart,
+  RiFlaskLine as FlaskConical,
+  RiQuestionLine as HelpCircle,
+  RiShieldKeyholeLine as ShieldAlert,
+  RiGroupLine as Users,
+  RiWifiOffLine as WifiOff,
+} from '@remixicon/react';
 import { MedFlowState, NavSection, PersonaProfile } from '../types/medflow';
 import { SafeImage } from './SafeImage';
 

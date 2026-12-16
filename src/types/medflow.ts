@@ -1,4 +1,5 @@
 export type ThemeMode = 'light' | 'dark';
+export type ThemePreference = 'light' | 'dark' | 'system';
 
 export type UserRole =
   | 'clinician'
@@ -23,7 +24,9 @@ export type NavSection =
   | 'super_admin_orgs'
   | 'super_admin_staff'
   | 'super_admin_security'
-  | 'super_admin_seo';
+  | 'super_admin_seo'
+  | 'super_admin_health'
+  | 'super_admin_comms';
 
 export interface RegisteredAccount {
   id: string;
@@ -337,6 +340,16 @@ export interface OfflineSyncItem {
   conflictNote?: string;
 }
 
+export interface PlatformAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  category: 'General' | 'Maintenance' | 'Security' | 'Important Update' | 'Emergency';
+  publishedAt: string;
+  publishedBy: string;
+  active: boolean;
+}
+
 export interface MedFlowState {
   accounts: RegisteredAccount[];
   invitations: InvitationRecord[];
@@ -354,4 +367,7 @@ export interface MedFlowState {
   auditLogs: AuditLogEntry[];
   offlineQueue: OfflineSyncItem[];
   breakGlassUnlockedIds: string[];
+  announcements: PlatformAnnouncement[];
+  maintenanceMode: boolean;
+  registrationsPaused: boolean;
 }

@@ -1,30 +1,29 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Activity,
-  ArrowLeftRight,
-  BedDouble,
-  Building2,
-  ClipboardList,
-  Command,
-  FileHeart,
-  FlaskConical,
-  Globe,
-  LayoutGrid,
-  LogOut,
-  Menu,
-  Moon,
-  RotateCcw,
-  Search,
-  ShieldCheck,
-  Sun,
-  UserCheck,
-  UserPlus,
-  Users,
-  Wifi,
-  WifiOff,
-  X,
-} from 'lucide-react';
+  RiArrowLeftRightLine,
+  RiBuilding2Line,
+  RiCloseLine,
+  RiCommandLine,
+  RiDashboardLine,
+  RiFileList3Line,
+  RiFlaskLine,
+  RiGlobalLine,
+  RiGroupLine,
+  RiHotelBedLine,
+  RiLogoutBoxRLine,
+  RiMegaphoneLine,
+  RiMenuLine,
+  RiPulseLine,
+  RiRefreshLine,
+  RiSearchLine,
+  RiShieldCheckLine,
+  RiStethoscopeLine,
+  RiUserAddLine,
+  RiUserFollowLine,
+  RiWifiLine,
+  RiWifiOffLine,
+} from '@remixicon/react';
 import { AuthGatewayView } from './components/AuthGatewayView';
 import { BrandLogo } from './components/BrandLogo';
 import { EhrClinicalView } from './components/EhrClinicalView';
@@ -35,6 +34,7 @@ import { PatientPortalView } from './components/PatientPortalView';
 import { PatientRegistryView } from './components/PatientRegistryView';
 import { PharmacyLabView } from './components/PharmacyLabView';
 import { SuperAdminConsoleView } from './components/SuperAdminConsoleView';
+import { ThemeSelector } from './components/ThemeSelector';
 import { TriageQueueView } from './components/TriageQueueView';
 import { WardsBillingView } from './components/WardsBillingView';
 import { INITIAL_MEDFLOW_STATE, ROLE_PERMISSIONS_SUMMARY } from './data/seedData';
@@ -51,11 +51,13 @@ import {
   Organisation,
   PatientRecord,
   PersonaProfile,
+  PlatformAnnouncement,
   Prescription,
   QueueEntry,
   ReferralRecord,
   RegisteredAccount,
   ThemeMode,
+  ThemePreference,
   UserRole,
   WardBed,
 } from './types/medflow';
@@ -73,23 +75,48 @@ function defaultSectionForRole(role: UserRole): NavSection {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'dark' || saved === 'light') return saved;
+      if (saved === 'dark' || saved === 'light' || saved === 'system') return saved;
     } catch {
       // ignore storage read error
     }
-    return 'light';
+    return 'system';
   });
+
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    setSystemPrefersDark(mql.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  const resolvedTheme: ThemeMode =
+    themePreference === 'system' ? (systemPrefersDark ? 'dark' : 'light') : themePreference;
 
   const [state, setState] = useState<MedFlowState>(() => {
     try {
       const raw = localStorage.getItem(STATE_STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as MedFlowState;
+        const parsed = JSON.parse(raw) as Partial<MedFlowState>;
         if (parsed.accounts && Array.isArray(parsed.accounts) && Array.isArray(parsed.invitations)) {
-          return parsed;
+          return {
+            ...INITIAL_MEDFLOW_STATE,
+            ...parsed,
+            announcements: Array.isArray(parsed.announcements)
+              ? parsed.announcements
+              : INITIAL_MEDFLOW_STATE.announcements,
+            maintenanceMode: Boolean(parsed.maintenanceMode),
+            registrationsPaused: Boolean(parsed.registrationsPaused),
+          };
         }
       }
     } catch {
@@ -106,10 +133,16 @@ export default function App() {
     }
   });
 
+  // Central Admin Bearer token kept strictly in JS memory (never localStorage)
+  const [adminBearerToken, setAdminBearerToken] = useState<string | null>(null);
+  const [dismissedAnnouncementIds, setDismissedAnnouncementIds] = useState<string[]>([]);
+
   const [currentUserId, setCurrentUserId] = useState<string | null>(() => {
     try {
       const urlInvite = new URLSearchParams(window.location.search).get('invite');
       if (urlInvite) return null;
+      const pathname = window.location.pathname.replace(/\/+$/, '');
+      if (pathname === '/admin/login') return null;
       return localStorage.getItem(SESSION_STORAGE_KEY);
     } catch {
       return null;
@@ -163,13 +196,13 @@ export default function App() {
 
   // Sync Tailwind dark class on <html>
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem(THEME_STORAGE_KEY, themePreference);
     } catch {
       // ignore
     }
-  }, [theme]);
+  }, [resolvedTheme, themePreference]);
 
   // Persist workspace state
   useEffect(() => {
@@ -180,7 +213,7 @@ export default function App() {
     }
   }, [state]);
 
-  // Persist active authenticated session ID
+  // Persist active non-admin session ID (super_admin server Bearer token stays in memory)
   useEffect(() => {
     try {
       if (currentUserId) {
@@ -243,6 +276,38 @@ export default function App() {
       setSelectedEhrPatientId(account.patientId);
     }
     notify(`Signed in as ${account.fullName} (${account.title})`);
+  };
+
+  const handleAdminSignInSuccess = (token: string, username: string) => {
+    setAdminBearerToken(token);
+    const superAdminAcc =
+      state.accounts.find((a) => a.role === 'super_admin' && a.status === 'Active') ?? state.accounts[0];
+    if (superAdminAcc) {
+      setCurrentUserId(superAdminAcc.id);
+    }
+    setActiveSection('super_admin_overview');
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/admin/dashboard');
+      document.title = 'Central Administration Control Centre | MedFlow ZW';
+    }
+    setState((prev) => ({
+      ...prev,
+      auditLogs: [
+        {
+          id: `aud-${Date.now()}`,
+          timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          actor: `Central Admin (${username})`,
+          role: 'Platform Super Admin (Douglas Kowo)',
+          facility: 'MedFlow ZW Central Control Centre',
+          action: 'CENTRAL_ADMIN_VERIFIED_LOGIN',
+          target: '/admin/dashboard',
+          outcome: 'Allowed',
+          sourceIp: 'Server Session',
+        },
+        ...prev.auditLogs,
+      ],
+    }));
+    notify(`Central Administration unlocked (${username}).`);
   };
 
   const handleRegisterPatientAccount = (account: RegisteredAccount, patient: PatientRecord) => {
@@ -314,14 +379,26 @@ export default function App() {
   };
 
   const handleSignOut = () => {
+    if (adminBearerToken) {
+      fetch('/api/admin/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminBearerToken}` },
+      }).catch(() => {});
+      setAdminBearerToken(null);
+    }
     setCurrentUserId(null);
     setMobileMenuOpen(false);
     setCommandSearchOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+      window.history.pushState({}, '', '/');
+      document.title = 'MedFlow ZW — Zimbabwe Healthcare EHR, Clinic & Patient Portal';
+    }
     notify('Signed out cleanly.');
   };
 
   const handleOpenLoginLinkForTesting = (token: string) => {
     setCurrentUserId(null);
+    setAdminBearerToken(null);
     setPendingInviteToken(token);
     setMobileMenuOpen(false);
     setCommandSearchOpen(false);
@@ -333,23 +410,53 @@ export default function App() {
     return (
       <>
         <AuthGatewayView
-          theme={theme}
+          themePreference={themePreference}
+          resolvedTheme={resolvedTheme}
           accounts={state.accounts}
           invitations={state.invitations}
+          maintenanceMode={state.maintenanceMode}
+          registrationsPaused={state.registrationsPaused}
           initialInviteToken={pendingInviteToken}
           onClearInitialInviteToken={() => setPendingInviteToken(null)}
-          onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          onChangeThemePreference={setThemePreference}
           onLoginSuccess={handleLoginSuccess}
+          onAdminSignInSuccess={handleAdminSignInSuccess}
           onRegisterPatientAccount={handleRegisterPatientAccount}
           onAcceptInvitation={handleAcceptInvitation}
         />
         {toastMessage && (
           <div className="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium flex items-center gap-2.5 shadow-lg">
-            <ClipboardList className="w-4 h-4 text-teal-400 dark:text-teal-700 shrink-0" />
+            <RiFileList3Line className="w-4 h-4 text-teal-400 dark:text-teal-700 shrink-0" aria-hidden="true" />
             <span>{toastMessage}</span>
           </div>
         )}
       </>
+    );
+  }
+
+  // --- Maintenance Lockout for Non-Super-Admin Users ---
+  if (state.maintenanceMode && currentAccount.role !== 'super_admin') {
+    return (
+      <div className="min-h-screen flex flex-col justify-center items-center p-6 bg-[#F7F8FA] dark:bg-[#070D17] text-slate-900 dark:text-slate-100">
+        <div className="max-w-md w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-8 space-y-5 text-center">
+          <div className="flex justify-center">
+            <BrandLogo theme={resolvedTheme} size="lg" />
+          </div>
+          <h1 className="text-xl font-display font-semibold">Scheduled Maintenance in Progress</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Central Administration has temporarily placed MedFlow ZW into maintenance mode for platform upgrades.
+            Your records remain safely preserved. Please try again shortly.
+          </p>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+          >
+            <RiLogoutBoxRLine className="w-4 h-4" aria-hidden="true" />
+            Sign Out
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -358,41 +465,43 @@ export default function App() {
     UserRole,
     { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[]
   > = {
-    patient: [{ id: 'patient_portal', label: 'My Health Portal', icon: UserCheck }],
+    patient: [{ id: 'patient_portal', label: 'My Health Portal', icon: RiUserFollowLine }],
     clinician: [
-      { id: 'overview', label: 'Overview', icon: LayoutGrid },
-      { id: 'triage', label: 'Waiting Room & Triage', icon: Activity },
-      { id: 'patients', label: 'Patients', icon: Users },
-      { id: 'ehr', label: 'Medical Records', icon: FileHeart },
-      { id: 'pharmacy_lab', label: 'Prescriptions & Lab', icon: FlaskConical },
-      { id: 'wards_billing', label: 'Hospital Wards', icon: BedDouble },
-      { id: 'interoperability', label: 'Referrals & Sync', icon: ArrowLeftRight },
+      { id: 'overview', label: 'Overview', icon: RiDashboardLine },
+      { id: 'triage', label: 'Waiting Room & Triage', icon: RiPulseLine },
+      { id: 'patients', label: 'Patients', icon: RiGroupLine },
+      { id: 'ehr', label: 'Medical Records', icon: RiStethoscopeLine },
+      { id: 'pharmacy_lab', label: 'Prescriptions & Lab', icon: RiFlaskLine },
+      { id: 'wards_billing', label: 'Hospital Wards', icon: RiHotelBedLine },
+      { id: 'interoperability', label: 'Referrals & Sync', icon: RiArrowLeftRightLine },
     ],
     pharmacist: [
-      { id: 'overview', label: 'Overview', icon: LayoutGrid },
-      { id: 'pharmacy_lab', label: 'Pharmacy & Stock', icon: FlaskConical },
+      { id: 'overview', label: 'Overview', icon: RiDashboardLine },
+      { id: 'pharmacy_lab', label: 'Pharmacy & Stock', icon: RiFlaskLine },
     ],
     lab_scientist: [
-      { id: 'overview', label: 'Overview', icon: LayoutGrid },
-      { id: 'pharmacy_lab', label: 'Lab & Imaging Queue', icon: FlaskConical },
+      { id: 'overview', label: 'Overview', icon: RiDashboardLine },
+      { id: 'pharmacy_lab', label: 'Lab & Imaging Queue', icon: RiFlaskLine },
     ],
     billing_officer: [
-      { id: 'overview', label: 'Overview', icon: LayoutGrid },
-      { id: 'wards_billing', label: 'USD / ZiG Billing', icon: BedDouble },
+      { id: 'overview', label: 'Overview', icon: RiDashboardLine },
+      { id: 'wards_billing', label: 'USD / ZiG Billing', icon: RiHotelBedLine },
     ],
     org_admin: [
-      { id: 'overview', label: 'Facility Overview', icon: LayoutGrid },
-      { id: 'facility_staff', label: 'Staff & Handlers', icon: UserPlus },
-      { id: 'patients', label: 'Patient Directory', icon: Users },
-      { id: 'wards_billing', label: 'Wards & Billing', icon: BedDouble },
-      { id: 'interoperability', label: 'Referrals & Audit', icon: ArrowLeftRight },
+      { id: 'overview', label: 'Facility Overview', icon: RiDashboardLine },
+      { id: 'facility_staff', label: 'Staff & Handlers', icon: RiUserAddLine },
+      { id: 'patients', label: 'Patient Directory', icon: RiGroupLine },
+      { id: 'wards_billing', label: 'Wards & Billing', icon: RiHotelBedLine },
+      { id: 'interoperability', label: 'Referrals & Audit', icon: RiArrowLeftRightLine },
     ],
     super_admin: [
-      { id: 'super_admin_overview', label: 'Platform Overview', icon: LayoutGrid },
-      { id: 'super_admin_orgs', label: 'Hospitals & Handlers', icon: Building2 },
-      { id: 'super_admin_staff', label: 'Approvals & Login Links', icon: UserCheck },
-      { id: 'super_admin_security', label: 'Security & Audit Log', icon: ShieldCheck },
-      { id: 'super_admin_seo', label: 'SEO & Search Console', icon: Globe },
+      { id: 'super_admin_overview', label: 'Control Overview', icon: RiDashboardLine },
+      { id: 'super_admin_orgs', label: 'Hospitals & Handlers', icon: RiBuilding2Line },
+      { id: 'super_admin_staff', label: 'Approvals & Login Links', icon: RiUserFollowLine },
+      { id: 'super_admin_health', label: 'Health & Diagnostics', icon: RiPulseLine },
+      { id: 'super_admin_comms', label: 'Announcements & Controls', icon: RiMegaphoneLine },
+      { id: 'super_admin_security', label: 'Security & Audit Log', icon: RiShieldCheckLine },
+      { id: 'super_admin_seo', label: 'SEO & Search Console', icon: RiGlobalLine },
     ],
   };
 
@@ -787,7 +896,7 @@ export default function App() {
       labOrders: prev.labOrders.map((l) =>
         l.id === labId ? { ...l, status, validatedBy: persona.name } : l
       ),
-      auditLogs: [makeAudit('LAB_STATUS_APPROVED', `Lab Order ${labId} → ${status}`), ...prev.auditLogs],
+      auditLogs: [makeAudit('LAB_STATUS_APPROVED', `Lab Order ${labId} -> ${status}`), ...prev.auditLogs],
     }));
     notify(`Lab order marked as ${status}.`);
   };
@@ -832,7 +941,7 @@ export default function App() {
             }
           : b
       ),
-      auditLogs: [makeAudit('WARD_BED_STATUS', `${bedId} → ${status}`), ...prev.auditLogs],
+      auditLogs: [makeAudit('WARD_BED_STATUS', `${bedId} -> ${status}`), ...prev.auditLogs],
     }));
     notify(`Bed marked as ${status}.`);
   };
@@ -914,7 +1023,7 @@ export default function App() {
       ...prev,
       referrals: [referral, ...prev.referrals],
       auditLogs: [
-        makeAudit('FHIR_REFERRAL_DISPATCHED', `${referral.fhirBundleId} → ${referral.toFacility}`),
+        makeAudit('FHIR_REFERRAL_DISPATCHED', `${referral.fhirBundleId} -> ${referral.toFacility}`),
         ...prev.auditLogs,
       ],
     }));
@@ -925,7 +1034,7 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       referrals: prev.referrals.map((r) => (r.id === id ? { ...r, status } : r)),
-      auditLogs: [makeAudit('REFERRAL_ACKNOWLEDGED', `${id} → ${status}`), ...prev.auditLogs],
+      auditLogs: [makeAudit('REFERRAL_ACKNOWLEDGED', `${id} -> ${status}`), ...prev.auditLogs],
     }));
     notify(`Referral marked as ${status}.`);
   };
@@ -934,18 +1043,99 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       organisations: prev.organisations.map((o) => (o.id === id ? { ...o, status } : o)),
-      auditLogs: [makeAudit('TENANT_ORG_STATUS_UPDATED', `${id} → ${status}`), ...prev.auditLogs],
+      auditLogs: [makeAudit('TENANT_ORG_STATUS_UPDATED', `${id} -> ${status}`), ...prev.auditLogs],
     }));
     notify(`Institution status updated to ${status}.`);
   };
 
   const handleUpdateAccountStatus = (accountId: string, status: RegisteredAccount['status']) => {
+    const target = state.accounts.find((a) => a.id === accountId);
+    if (!target) return;
+    if (target.role === 'super_admin' && status !== 'Active') {
+      const activeOwners = state.accounts.filter((a) => a.role === 'super_admin' && a.status === 'Active');
+      if (activeOwners.length <= 1) {
+        notify('Owner lockout prevention: cannot suspend the last active Super Admin.');
+        return;
+      }
+    }
     setState((prev) => ({
       ...prev,
       accounts: prev.accounts.map((a) => (a.id === accountId ? { ...a, status } : a)),
-      auditLogs: [makeAudit('STAFF_CREDENTIAL_STATUS', `${accountId} → ${status}`), ...prev.auditLogs],
+      auditLogs: [makeAudit('STAFF_CREDENTIAL_STATUS', `${accountId} -> ${status}`), ...prev.auditLogs],
     }));
     notify(`Account status updated to ${status}.`);
+  };
+
+  const handleCreateAnnouncement = (payload: {
+    title: string;
+    message: string;
+    category: PlatformAnnouncement['category'];
+  }) => {
+    const ann: PlatformAnnouncement = {
+      id: `ann-${Date.now()}`,
+      title: payload.title,
+      message: payload.message,
+      category: payload.category,
+      publishedBy: persona.name,
+      publishedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      active: true,
+    };
+    setState((prev) => ({
+      ...prev,
+      announcements: [ann, ...prev.announcements],
+      auditLogs: [makeAudit('PLATFORM_ANNOUNCEMENT_PUBLISHED', `${ann.category}: ${ann.title}`), ...prev.auditLogs],
+    }));
+    notify('Platform announcement published.');
+  };
+
+  const handleToggleAnnouncement = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      announcements: prev.announcements.map((a) => (a.id === id ? { ...a, active: !a.active } : a)),
+      auditLogs: [makeAudit('PLATFORM_ANNOUNCEMENT_TOGGLED', id), ...prev.auditLogs],
+    }));
+    notify('Announcement visibility updated.');
+  };
+
+  const handleToggleMaintenanceMode = () => {
+    setState((prev) => {
+      const next = !prev.maintenanceMode;
+      notify(next ? 'Maintenance mode enabled for public/facility users.' : 'Maintenance mode disabled.');
+      return {
+        ...prev,
+        maintenanceMode: next,
+        auditLogs: [
+          makeAudit('MAINTENANCE_MODE_TOGGLED', next ? 'ON' : 'OFF', next ? 'Flagged' : 'Allowed'),
+          ...prev.auditLogs,
+        ],
+      };
+    });
+  };
+
+  const handleToggleRegistrationsPaused = () => {
+    setState((prev) => {
+      const next = !prev.registrationsPaused;
+      notify(next ? 'New patient registrations paused.' : 'New patient registrations resumed.');
+      return {
+        ...prev,
+        registrationsPaused: next,
+        auditLogs: [
+          makeAudit('REGISTRATIONS_PAUSED_TOGGLED', next ? 'PAUSED' : 'ACTIVE', next ? 'Flagged' : 'Allowed'),
+          ...prev.auditLogs,
+        ],
+      };
+    });
+  };
+
+  const handleForceRevokeNonAdminSessions = () => {
+    setState((prev) => ({
+      ...prev,
+      auditLogs: [
+        makeAudit('FORCE_SESSION_ROTATION_DIRECTIVE', 'All non-admin facility and patient sessions', 'Flagged'),
+        ...prev.auditLogs,
+      ],
+    }));
+    notify('Session rotation directive logged in immutable audit trail.');
   };
 
   const dispatchInviteEmail = async (invite: InvitationRecord) => {
@@ -1000,7 +1190,7 @@ export default function App() {
       if (data.delivered) {
         notify(`Email delivered to ${invite.email}.`);
       } else if (data.provider === 'not_configured') {
-        notify(`Login link created for ${invite.email} (use "Send via Email App" or configure SMTP/Resend).`);
+        notify(`Login link created for ${invite.email} (use "Email App" or configure SMTP/Resend).`);
       } else if (data.error) {
         notify(`Email delivery error: ${data.error}`);
       }
@@ -1012,7 +1202,7 @@ export default function App() {
             ? {
                 ...i,
                 emailDeliveryState: 'Mail App / Link Fallback',
-                emailDeliveryDetail: 'Use "Send via Email App" or copy the private link.',
+                emailDeliveryDetail: 'Use "Email App" or copy the private link.',
               }
             : i
         ),
@@ -1100,7 +1290,7 @@ export default function App() {
       auditLogs: [
         makeAudit(
           'HOSPITAL_REGISTERED_BY_SUPER_ADMIN',
-          `${newOrg.name} → Login link emailed to ${handlerAccount.email}`
+          `${newOrg.name} -> Login link emailed to ${handlerAccount.email}`
         ),
         ...prev.auditLogs,
       ],
@@ -1245,7 +1435,7 @@ export default function App() {
 
     return {
       ok: true,
-      message: `Request sent to the Platform Super Admin to approve ${pendingAcc.fullName} for ${org.name}.`,
+      message: `Request sent to Central Administration to approve ${pendingAcc.fullName} for ${org.name}.`,
     };
   };
 
@@ -1359,7 +1549,7 @@ export default function App() {
       auditLogs: [
         makeAudit(
           'STAFF_LOGIN_LINK_SENT',
-          `${staffAccount.fullName} (${staffAccount.title}) → ${org.name}`
+          `${staffAccount.fullName} (${staffAccount.title}) -> ${org.name}`
         ),
         ...prev.auditLogs,
       ],
@@ -1459,6 +1649,9 @@ export default function App() {
   };
 
   const canQuickSearch = currentAccount.role === 'clinician' || currentAccount.role === 'org_admin';
+  const liveAnnouncements = state.announcements.filter(
+    (a) => a.active && !dismissedAnnouncementIds.includes(a.id)
+  );
 
   return (
     <div className="min-h-screen flex bg-[#F7F8FA] dark:bg-[#070D17] text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -1484,13 +1677,13 @@ export default function App() {
               onClick={() => setActiveSection(navItems[0].id)}
               className="flex items-center gap-3 text-left cursor-pointer"
             >
-              <BrandLogo theme={theme} size="md" />
+              <BrandLogo theme={resolvedTheme} size="md" />
               <div>
                 <div className="font-display font-bold text-base tracking-tight text-slate-900 dark:text-slate-50 leading-none">
                   MedFlow ZW
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                  {currentAccount.role === 'super_admin' ? 'Super Admin Console' : currentAccount.title}
+                  {currentAccount.role === 'super_admin' ? 'Central Control Centre' : currentAccount.title}
                 </div>
               </div>
             </button>
@@ -1500,7 +1693,7 @@ export default function App() {
               className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
               aria-label="Close navigation"
             >
-              <X className="w-4 h-4" />
+              <RiCloseLine className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -1535,7 +1728,7 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Verified User Identity & Sign Out Footer (No open role-jumping!) */}
+        {/* Verified User Identity & Sign Out Footer */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
           <div className="space-y-0.5">
             <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -1554,7 +1747,7 @@ export default function App() {
             onClick={handleSignOut}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <RiLogoutBoxRLine className="w-3.5 h-3.5" aria-hidden="true" />
             Sign Out
           </button>
 
@@ -1564,7 +1757,7 @@ export default function App() {
               onClick={handleResetDemo}
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-medium rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
+              <RiRefreshLine className="w-3 h-3" aria-hidden="true" />
               Reset Baseline Dataset
             </button>
           )}
@@ -1582,7 +1775,7 @@ export default function App() {
               className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
               aria-label="Open navigation menu"
             >
-              <Menu className="w-4 h-4" />
+              <RiMenuLine className="w-4 h-4" aria-hidden="true" />
             </button>
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 truncate">
               <span className="hidden sm:inline font-medium text-slate-700 dark:text-slate-200">
@@ -1602,10 +1795,10 @@ export default function App() {
                 onClick={() => setCommandSearchOpen(true)}
                 className="inline-flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Search className="w-3.5 h-3.5" />
+                <RiSearchLine className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Find Patient</span>
                 <kbd className="hidden md:inline-flex items-center gap-0.5 font-mono text-[10px] text-slate-400">
-                  <Command className="w-2.5 h-2.5" />K
+                  <RiCommandLine className="w-2.5 h-2.5" aria-hidden="true" />K
                 </kbd>
               </button>
             )}
@@ -1632,28 +1825,47 @@ export default function App() {
                 title="Simulate Low-Connectivity Offline Mode"
               >
                 {isOffline ? (
-                  <WifiOff className="w-3.5 h-3.5" />
+                  <RiWifiOffLine className="w-3.5 h-3.5" aria-hidden="true" />
                 ) : (
-                  <Wifi className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <RiWifiLine className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                 )}
                 <span className="hidden sm:inline">{isOffline ? 'Offline' : 'Online'}</span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              aria-label="Toggle Light or Dark Theme"
-            >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
-            </button>
+            <ThemeSelector preference={themePreference} onChange={setThemePreference} compact />
           </div>
         </header>
 
         {/* Active Module Viewport with Fluid Motion Transitions */}
-        <main className="flex-1 p-4 sm:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-8 max-w-[1440px] w-full mx-auto space-y-5">
+          {liveAnnouncements.length > 0 && (
+            <div className="space-y-2">
+              {liveAnnouncements.slice(0, 2).map((ann) => (
+                <div
+                  key={ann.id}
+                  className="px-4 py-3 rounded-xl border border-teal-200 dark:border-teal-900/70 bg-teal-50/60 dark:bg-teal-950/30 flex items-start justify-between gap-3 text-xs"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <RiMegaphoneLine className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <span className="font-semibold text-slate-900 dark:text-slate-50">{ann.title}</span>{' '}
+                      <span className="text-slate-600 dark:text-slate-300">— {ann.message}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedAnnouncementIds((prev) => [...prev, ann.id])}
+                    className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer shrink-0"
+                    aria-label="Dismiss announcement"
+                  >
+                    <RiCloseLine className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <AnimatePresence mode="wait">
             <motion.div
               key={resolvedSection}
@@ -1791,14 +2003,20 @@ export default function App() {
               {(resolvedSection === 'super_admin_overview' ||
                 resolvedSection === 'super_admin_orgs' ||
                 resolvedSection === 'super_admin_staff' ||
+                resolvedSection === 'super_admin_health' ||
+                resolvedSection === 'super_admin_comms' ||
                 resolvedSection === 'super_admin_security' ||
                 resolvedSection === 'super_admin_seo') && (
                 <SuperAdminConsoleView
                   activeSubSection={resolvedSection}
+                  adminBearerToken={adminBearerToken}
                   organisations={state.organisations}
                   accounts={state.accounts}
                   invitations={state.invitations}
                   auditLogs={state.auditLogs}
+                  announcements={state.announcements}
+                  maintenanceMode={state.maintenanceMode}
+                  registrationsPaused={state.registrationsPaused}
                   onNavigate={setActiveSection}
                   onSuperAdminRegisterHospital={handleSuperAdminRegisterHospital}
                   onSuperAdminAddHandler={handleSuperAdminAddHandler}
@@ -1809,6 +2027,11 @@ export default function App() {
                   onRevokeInvitation={handleRevokeInvitation}
                   onResendInviteEmail={handleResendInviteEmail}
                   onOpenLoginLinkForTesting={handleOpenLoginLinkForTesting}
+                  onCreateAnnouncement={handleCreateAnnouncement}
+                  onToggleAnnouncement={handleToggleAnnouncement}
+                  onToggleMaintenanceMode={handleToggleMaintenanceMode}
+                  onToggleRegistrationsPaused={handleToggleRegistrationsPaused}
+                  onForceRevokeNonAdminSessions={handleForceRevokeNonAdminSessions}
                 />
               )}
             </motion.div>
@@ -1836,7 +2059,7 @@ export default function App() {
               className="w-full max-w-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] overflow-hidden shadow-xl"
             >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                <Search className="w-4 h-4 text-slate-400" />
+                <RiSearchLine className="w-4 h-4 text-slate-400" aria-hidden="true" />
                 <input
                   type="text"
                   autoFocus
@@ -1896,7 +2119,7 @@ export default function App() {
             transition={{ duration: 0.16 }}
             className="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium flex items-center gap-2.5 shadow-lg"
           >
-            <ClipboardList className="w-4 h-4 text-teal-400 dark:text-teal-700 shrink-0" />
+            <RiFileList3Line className="w-4 h-4 text-teal-400 dark:text-teal-700 shrink-0" aria-hidden="true" />
             <span>{toastMessage}</span>
           </motion.div>
         )}

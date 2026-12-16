@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { BedDouble, CheckCircle2, CreditCard, Plus, ReceiptText, ShieldCheck } from 'lucide-react';
+import {
+  RiHotelBedLine as BedDouble,
+  RiCheckboxCircleLine as CheckCircle2,
+  RiBankCardLine as CreditCard,
+  RiAddLine as Plus,
+  RiReceiptLine as ReceiptText,
+  RiShieldCheckLine as ShieldCheck,
+} from '@remixicon/react';
 import { CurrencyCode, InvoiceRecord, PatientRecord, WardBed } from '../types/medflow';
 
 interface WardsBillingViewProps {

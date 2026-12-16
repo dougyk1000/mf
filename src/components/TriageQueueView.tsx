@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, ArrowUpRight, Plus, Siren, UserCheck } from 'lucide-react';
+import {
+  RiHeartPulseLine as Activity,
+  RiArrowRightUpLine as ArrowUpRight,
+  RiAddLine as Plus,
+  RiAlarmWarningLine as Siren,
+  RiUserFollowLine as UserCheck,
+} from '@remixicon/react';
 import { PatientRecord, QueueEntry, TriagePriority } from '../types/medflow';
 
 interface TriageQueueViewProps {

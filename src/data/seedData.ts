@@ -1,4 +1,11 @@
-import { InvitationRecord, MedFlowState, PersonaProfile, RegisteredAccount, UserRole } from '../types/medflow';
+import {
+  InvitationRecord,
+  MedFlowState,
+  PersonaProfile,
+  PlatformAnnouncement,
+  RegisteredAccount,
+  UserRole,
+} from '../types/medflow';
 
 export const ROLE_PERMISSIONS_SUMMARY: Record<UserRole, string> = {
   clinician: 'Patient Directory, Waiting Room & Triage, Medical Records, Wards, and Referrals',
@@ -938,4 +945,18 @@ export const INITIAL_MEDFLOW_STATE: MedFlowState = {
     },
   ],
   breakGlassUnlockedIds: [],
+  announcements: [
+    {
+      id: 'ann-1',
+      title: 'HL7 FHIR Referral Gateway Active',
+      message:
+        'Inter-facility patient transfers between Harare and Bulawayo hubs now include consent-verified referral bundles.',
+      category: 'Important Update',
+      publishedAt: '2026-12-14 08:00',
+      publishedBy: 'Douglas Kowo',
+      active: true,
+    },
+  ] satisfies PlatformAnnouncement[],
+  maintenanceMode: false,
+  registrationsPaused: false,
 };

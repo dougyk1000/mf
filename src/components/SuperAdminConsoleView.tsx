@@ -1,40 +1,63 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Building2,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  ExternalLink,
-  Link2,
-  Mail,
-  Plus,
-  ShieldAlert,
-  ShieldCheck,
-  UserCheck,
-  UserPlus,
-  XCircle,
-} from 'lucide-react';
+  RiAddLine,
+  RiBuilding2Line,
+  RiCheckboxCircleLine,
+  RiCloseCircleLine,
+  RiDownloadLine,
+  RiErrorWarningLine,
+  RiExternalLinkLine,
+  RiFileCopyLine,
+  RiLinksLine,
+  RiMailLine,
+  RiMegaphoneLine,
+  RiPulseLine,
+  RiShieldCheckLine,
+  RiShieldLine,
+  RiUserAddLine,
+  RiUserFollowLine,
+} from '@remixicon/react';
 import {
   AuditLogEntry,
   InvitationRecord,
   NavSection,
   Organisation,
+  PlatformAnnouncement,
   RegisteredAccount,
   UserRole,
 } from '../types/medflow';
 import { SeoConsolePanel } from './SeoConsolePanel';
+
+interface AdminHealthReport {
+  ok: boolean;
+  adminUser: string;
+  uptimeSeconds: number;
+  nodeVersion: string;
+  environment: string;
+  memoryRssMb: number;
+  mailTransport: { configured: boolean; provider: 'resend' | 'smtp' | 'none' };
+  searchVerification: { google: boolean; bing: boolean };
+  rateLimiterActiveBuckets: number;
+  recentAdminLoginFailures: { timestamp: string; username: string; ip: string }[];
+}
 
 interface SuperAdminConsoleViewProps {
   activeSubSection:
     | 'super_admin_overview'
     | 'super_admin_orgs'
     | 'super_admin_staff'
+    | 'super_admin_health'
+    | 'super_admin_comms'
     | 'super_admin_security'
     | 'super_admin_seo';
+  adminBearerToken: string | null;
   organisations: Organisation[];
   accounts: RegisteredAccount[];
   invitations: InvitationRecord[];
   auditLogs: AuditLogEntry[];
+  announcements: PlatformAnnouncement[];
+  maintenanceMode: boolean;
+  registrationsPaused: boolean;
   onNavigate: (section: NavSection) => void;
   onSuperAdminRegisterHospital: (payload: {
     name: string;
@@ -65,28 +88,48 @@ interface SuperAdminConsoleViewProps {
   onRevokeInvitation: (inviteId: string) => void;
   onResendInviteEmail: (inviteId: string) => void;
   onOpenLoginLinkForTesting: (token: string) => void;
+  onCreateAnnouncement: (payload: {
+    title: string;
+    message: string;
+    category: PlatformAnnouncement['category'];
+  }) => void;
+  onToggleAnnouncement: (id: string) => void;
+  onToggleMaintenanceMode: () => void;
+  onToggleRegistrationsPaused: () => void;
+  onForceRevokeNonAdminSessions: () => void;
 }
 
 export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
   activeSubSection,
+  adminBearerToken,
   organisations,
   accounts,
   invitations,
   auditLogs,
+  announcements,
+  maintenanceMode,
+  registrationsPaused,
   onNavigate,
   onSuperAdminRegisterHospital,
   onSuperAdminAddHandler,
   onSuperAdminApproveCoHandler,
   onSuperAdminInviteStaff,
   onUpdateOrganisationStatus,
+  onUpdateAccountStatus,
   onRevokeInvitation,
   onResendInviteEmail,
   onOpenLoginLinkForTesting,
+  onCreateAnnouncement,
+  onToggleAnnouncement,
+  onToggleMaintenanceMode,
+  onToggleRegistrationsPaused,
+  onForceRevokeNonAdminSessions,
 }) => {
   const activeOrgs = organisations.filter((o) => o.status === 'Active');
   const pendingCoHandlerInvites = invitations.filter((i) => i.status === 'Pending Super Admin Approval');
   const sentInvites = invitations.filter((i) => i.status === 'Sent');
   const monthlyMrrUsd = activeOrgs.reduce((acc, o) => acc + o.monthlyFeeUsd, 0);
+  const activeSuperAdminsCount = accounts.filter((a) => a.role === 'super_admin' && a.status === 'Active').length;
 
   // Register Hospital Form State
   const [showRegisterHospital, setShowRegisterHospital] = useState(false);
@@ -112,8 +155,91 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
   const [staffLicence, setStaffLicence] = useState('');
   const [staffDept, setStaffDept] = useState('General Care');
 
+  // Announcements state
+  const [annTitle, setAnnTitle] = useState('');
+  const [annMessage, setAnnMessage] = useState('');
+  const [annCategory, setAnnCategory] = useState<PlatformAnnouncement['category']>('Important Update');
+
+  // Live Health & Diagnostics State
+  const [healthReport, setHealthReport] = useState<AdminHealthReport | null>(null);
+  const [healthError, setHealthError] = useState<string | null>(null);
+  const [healthLoading, setHealthLoading] = useState(false);
+
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string; token?: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const loadHealthDiagnostics = async () => {
+    if (!adminBearerToken) {
+      setHealthReport(null);
+      setHealthError(
+        'Sign in through /admin/login with your Central Admin passphrase to stream live server diagnostics.'
+      );
+      return;
+    }
+    setHealthLoading(true);
+    setHealthError(null);
+    try {
+      const res = await fetch('/api/admin/health', {
+        headers: {
+          Authorization: `Bearer ${adminBearerToken}`,
+        },
+      });
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        setHealthError(errData.error || 'Could not load server health report.');
+        setHealthReport(null);
+      } else {
+        const data = (await res.json()) as AdminHealthReport;
+        setHealthReport(data);
+      }
+    } catch {
+      setHealthError('Network error while checking server diagnostics.');
+    } finally {
+      setHealthLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeSubSection === 'super_admin_health') {
+      void loadHealthDiagnostics();
+    }
+  }, [activeSubSection, adminBearerToken]);
+
+  const downloadRedactedDiagnostics = () => {
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      platform: 'MedFlow ZW Central Administration',
+      owner: 'Douglas Kowo',
+      maintenanceMode,
+      registrationsPaused,
+      tenantSummary: {
+        totalOrganisations: organisations.length,
+        activeOrganisations: activeOrgs.length,
+        totalAccounts: accounts.length,
+        pendingApprovals: pendingCoHandlerInvites.length,
+        auditEntries: auditLogs.length,
+      },
+      serverDiagnostics: healthReport
+        ? {
+            uptimeSeconds: healthReport.uptimeSeconds,
+            nodeVersion: healthReport.nodeVersion,
+            environment: healthReport.environment,
+            memoryRssMb: healthReport.memoryRssMb,
+            mailProvider: healthReport.mailTransport.provider,
+            searchVerification: healthReport.searchVerification,
+            rateLimiterActiveBuckets: healthReport.rateLimiterActiveBuckets,
+            recentFailedAdminAttempts: healthReport.recentAdminLoginFailures.length,
+          }
+        : 'Unavailable without server Bearer session',
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `medflow-zw-diagnostics-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleRegisterHospitalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,6 +303,19 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
     }
   };
 
+  const handlePublishAnnouncement = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!annTitle.trim() || !annMessage.trim()) return;
+    onCreateAnnouncement({
+      title: annTitle.trim(),
+      message: annMessage.trim(),
+      category: annCategory,
+    });
+    setAnnTitle('');
+    setAnnMessage('');
+    setFeedback({ type: 'ok', text: 'Platform announcement published to active portal headers.' });
+  };
+
   const copyLink = (invite: InvitationRecord) => {
     const url = `${window.location.origin}/?invite=${encodeURIComponent(invite.token)}`;
     navigator.clipboard?.writeText(url).catch(() => {});
@@ -199,18 +338,20 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
       <div className="pb-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="text-xs font-medium text-teal-700 dark:text-teal-400">
-            MedFlow ZW Platform Operations
+            MedFlow ZW Central Administration Control Centre
           </div>
           <h1 className="text-2xl font-display font-semibold text-slate-900 dark:text-slate-50 mt-0.5">
-            {activeSubSection === 'super_admin_overview' && 'Platform Super Admin Overview'}
+            {activeSubSection === 'super_admin_overview' && 'Central Control Centre Overview'}
             {activeSubSection === 'super_admin_orgs' && 'Register Hospitals & Assign Handlers'}
             {activeSubSection === 'super_admin_staff' && 'Co-Handler Approvals & Staff Login Links'}
-            {activeSubSection === 'super_admin_security' && 'Platform Security & Audit Log'}
+            {activeSubSection === 'super_admin_health' && 'System Health & Diagnostics'}
+            {activeSubSection === 'super_admin_comms' && 'Announcements & Emergency Switches'}
+            {activeSubSection === 'super_admin_security' && 'Security Audit & Account Governance'}
             {activeSubSection === 'super_admin_seo' && 'SEO, Social Cards & Google Search Console'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Register hospitals and clinics, send login links to their designated handlers, approve extra co-handlers,
-            and assist facilities with staff onboarding.
+            Register hospitals and clinics, dispatch private handler login links, monitor system health, publish
+            emergency notices, and audit platform security.
           </p>
         </div>
 
@@ -218,13 +359,15 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
           {(
             [
               { id: 'super_admin_overview', label: 'Overview' },
-              { id: 'super_admin_orgs', label: `Hospitals & Handlers (${organisations.length})` },
+              { id: 'super_admin_orgs', label: `Hospitals (${organisations.length})` },
               {
                 id: 'super_admin_staff',
-                label: `Approvals & Links (${pendingCoHandlerInvites.length + sentInvites.length})`,
+                label: `Links (${pendingCoHandlerInvites.length + sentInvites.length})`,
               },
-              { id: 'super_admin_security', label: 'Security Audit' },
-              { id: 'super_admin_seo', label: 'SEO & Search Console' },
+              { id: 'super_admin_health', label: 'Health' },
+              { id: 'super_admin_comms', label: 'Controls' },
+              { id: 'super_admin_security', label: 'Security' },
+              { id: 'super_admin_seo', label: 'SEO' },
             ] as const
           ).map((tab) => (
             <button
@@ -245,11 +388,11 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
 
       {/* Privacy Firewall Reminder */}
       <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
+        <RiShieldCheckLine className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          <strong className="text-slate-900 dark:text-slate-100">Clinical Privacy Boundary Active:</strong> As Platform
-          Super Admin, you register hospitals/clinics, send handler login links, and approve multi-handler requests —
-          patient charts, diagnoses, and prescriptions remain strictly locked to facility clinicians.
+          <strong className="text-slate-900 dark:text-slate-100">Clinical Privacy Boundary Active:</strong> Central
+          Administration registers hospitals/clinics, assigns handlers, and oversees infrastructure health — patient
+          charts, diagnoses, and prescriptions remain strictly isolated to treating facility clinicians.
         </p>
       </div>
 
@@ -268,7 +411,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
               onClick={() => onOpenLoginLinkForTesting(feedback.token!)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <RiExternalLinkLine className="w-3.5 h-3.5" aria-hidden="true" />
               Test Opening Sent Login Link
             </button>
           )}
@@ -280,8 +423,8 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
           <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0D1626] divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>Registered Hospitals & Clinics</span>
-                <Building2 className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <span>Registered Hospitals &amp; Clinics</span>
+                <RiBuilding2Line className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
               </div>
               <div className="text-2xl font-display font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                 {activeOrgs.length} Active
@@ -294,7 +437,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Co-Handler Approval Queue</span>
-                <UserCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <RiUserFollowLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
               </div>
               <div className="text-2xl font-display font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                 {pendingCoHandlerInvites.length} Pending
@@ -307,7 +450,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Active Sent Login Links</span>
-                <Link2 className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <RiLinksLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
               </div>
               <div className="text-2xl font-display font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                 {sentInvites.length} Waiting
@@ -319,8 +462,8 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
 
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>Security & Audit Events</span>
-                <ShieldAlert className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <span>Security &amp; Audit Events</span>
+                <RiShieldLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
               </div>
               <div className="text-2xl font-display font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                 {auditLogs.length} Logged
@@ -360,7 +503,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                     <div key={inv.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                       <div>
                         <div className="font-semibold text-slate-900 dark:text-slate-100">
-                          {inv.recipientName} → {inv.organisationName}
+                          {inv.recipientName} -&gt; {inv.organisationName}
                         </div>
                         <div className="text-slate-500 dark:text-slate-400">
                           {inv.roleTitle} · Requested by {inv.invitedByName} · {inv.email}
@@ -372,7 +515,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                           onClick={() => onSuperAdminApproveCoHandler(inv.id, true)}
                           className="px-3 py-1.5 rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium cursor-pointer"
                         >
-                          Approve & Send Link
+                          Approve &amp; Send Link
                         </button>
                         <button
                           type="button"
@@ -392,10 +535,10 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
               <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                    Registered Hospitals & Clinics
+                    Registered Hospitals &amp; Clinics
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Only you can register institutions or add handlers to them
+                    Only Central Administration can register institutions or add handlers
                   </p>
                 </div>
                 <button
@@ -406,7 +549,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                   }}
                   className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <RiAddLine className="w-3.5 h-3.5" aria-hidden="true" />
                   Register Hospital
                 </button>
               </div>
@@ -445,7 +588,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              When you register a hospital or clinic, the login link is sent directly to the designated handler's
+              When you register a hospital or clinic, the login link is sent directly to the designated handler&apos;s
               email. Adding extra handlers to the same hospital also requires your action or approval.
             </p>
             <button
@@ -453,7 +596,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
               onClick={() => setShowRegisterHospital((v) => !v)}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <RiAddLine className="w-3.5 h-3.5" aria-hidden="true" />
               {showRegisterHospital ? 'Close Form' : 'Register New Hospital / Clinic'}
             </button>
           </div>
@@ -464,7 +607,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
               className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-6 space-y-4"
             >
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                Register Hospital / Clinic & Send Primary Handler Login Link
+                Register Hospital / Clinic &amp; Send Primary Handler Login Link
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
@@ -564,8 +707,8 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                   type="submit"
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 cursor-pointer"
                 >
-                  <Mail className="w-4 h-4" />
-                  Register Hospital & Email Handler Login Link
+                  <RiMailLine className="w-4 h-4" aria-hidden="true" />
+                  Register Hospital &amp; Email Handler Login Link
                 </button>
               </div>
             </form>
@@ -632,7 +775,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                   type="submit"
                   className="px-4 py-2 text-sm font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 cursor-pointer"
                 >
-                  Approve & Send Login Link
+                  Approve &amp; Send Login Link
                 </button>
               </div>
             </form>
@@ -643,7 +786,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-[12px] font-medium text-slate-500 dark:text-slate-400">
-                    <th className="py-3 px-4">Hospital / Clinic & Licence</th>
+                    <th className="py-3 px-4">Hospital / Clinic &amp; Licence</th>
                     <th className="py-3 px-4">Designated Handlers</th>
                     <th className="py-3 px-4">Plan</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -690,7 +833,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                             onClick={() => setAddHandlerOrgId(org.id)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-teal-300 dark:border-teal-800 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 font-medium cursor-pointer"
                           >
-                            <UserPlus className="w-3.5 h-3.5" />
+                            <RiUserAddLine className="w-3.5 h-3.5" aria-hidden="true" />
                             Add Handler
                           </button>
                           {org.status !== 'Active' ? (
@@ -699,7 +842,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                               onClick={() => onUpdateOrganisationStatus(org.id, 'Active')}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium cursor-pointer"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <RiCheckboxCircleLine className="w-3.5 h-3.5" aria-hidden="true" />
                               Activate
                             </button>
                           ) : (
@@ -708,7 +851,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                               onClick={() => onUpdateOrganisationStatus(org.id, 'Suspended')}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
-                              <XCircle className="w-3.5 h-3.5" />
+                              <RiCloseCircleLine className="w-3.5 h-3.5" aria-hidden="true" />
                               Suspend
                             </button>
                           )}
@@ -748,7 +891,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                   >
                     <div>
                       <div className="font-semibold text-slate-900 dark:text-slate-100">
-                        {inv.recipientName} ({inv.roleTitle}) → {inv.organisationName}
+                        {inv.recipientName} ({inv.roleTitle}) -&gt; {inv.organisationName}
                       </div>
                       <div className="text-slate-500 dark:text-slate-400">
                         Email: <span className="font-mono">{inv.email}</span> · Requested by {inv.invitedByName} on{' '}
@@ -761,7 +904,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                         onClick={() => onSuperAdminApproveCoHandler(inv.id, true)}
                         className="px-3 py-1.5 rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium cursor-pointer"
                       >
-                        Approve & Send Login Link
+                        Approve &amp; Send Login Link
                       </button>
                       <button
                         type="button"
@@ -848,7 +991,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                   <option value="clinician">Doctor / Nurse / Clinician</option>
                   <option value="pharmacist">Pharmacist</option>
                   <option value="lab_scientist">Laboratory Scientist</option>
-                  <option value="billing_officer">Billing & Medical Aid Officer</option>
+                  <option value="billing_officer">Billing &amp; Medical Aid Officer</option>
                 </select>
               </div>
               <div>
@@ -877,7 +1020,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                 type="submit"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 cursor-pointer"
               >
-                <Mail className="w-4 h-4" />
+                <RiMailLine className="w-4 h-4" aria-hidden="true" />
                 Send Staff Login Link
               </button>
             </div>
@@ -894,9 +1037,9 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-[12px] font-medium text-slate-500 dark:text-slate-400">
-                    <th className="py-3 px-4">Recipient & Role</th>
+                    <th className="py-3 px-4">Recipient &amp; Role</th>
                     <th className="py-3 px-4">Hospital / Clinic</th>
-                    <th className="py-3 px-4">Status & Token</th>
+                    <th className="py-3 px-4">Status &amp; Token</th>
                     <th className="py-3 px-4 text-right">Login Link Controls</th>
                   </tr>
                 </thead>
@@ -930,7 +1073,10 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                         <div className="font-mono text-slate-500 dark:text-slate-400">{inv.token}</div>
                         {inv.emailDeliveryState && (
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                            Email: <span className="font-medium text-slate-700 dark:text-slate-300">{inv.emailDeliveryState}</span>
+                            Email:{' '}
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {inv.emailDeliveryState}
+                            </span>
                           </div>
                         )}
                       </td>
@@ -942,7 +1088,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                               onClick={() => onResendInviteEmail(inv.id)}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
                             >
-                              <Mail className="w-3 h-3" />
+                              <RiMailLine className="w-3 h-3" aria-hidden="true" />
                               Resend
                             </button>
                             <a
@@ -956,7 +1102,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                               onClick={() => copyLink(inv)}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
                             >
-                              <Copy className="w-3 h-3" />
+                              <RiFileCopyLine className="w-3 h-3" aria-hidden="true" />
                               {copiedId === inv.id ? 'Copied' : 'Copy'}
                             </button>
                             <button
@@ -964,7 +1110,7 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
                               onClick={() => onOpenLoginLinkForTesting(inv.token)}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium cursor-pointer"
                             >
-                              <ExternalLink className="w-3 h-3" />
+                              <RiExternalLinkLine className="w-3 h-3" aria-hidden="true" />
                               Test Link
                             </button>
                             <button
@@ -986,52 +1132,428 @@ export const SuperAdminConsoleView: React.FC<SuperAdminConsoleViewProps> = ({
         </div>
       )}
 
-      {activeSubSection === 'super_admin_security' && (
-        <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0D1626] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[12px] font-medium text-slate-500 dark:text-slate-400">
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4">Actor & Facility</th>
-                  <th className="py-3 px-4">Action</th>
-                  <th className="py-3 px-4">Outcome</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
-                {auditLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td className="py-3 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                      {log.timestamp}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-medium text-slate-900 dark:text-slate-100">{log.actor}</div>
-                      <div className="text-slate-500 dark:text-slate-400">{log.facility}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-mono text-slate-800 dark:text-slate-200">{log.action}</div>
-                      <div className="text-slate-500 dark:text-slate-400">{log.target}</div>
-                      {log.justification && (
-                        <div className="text-red-600 dark:text-red-400 mt-0.5">Reason: {log.justification}</div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 font-semibold">
-                      <span
-                        className={
-                          log.outcome === 'Break-Glass Override'
-                            ? 'text-red-600 dark:text-red-400'
-                            : log.outcome === 'Flagged'
-                              ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-emerald-700 dark:text-emerald-400'
-                        }
-                      >
-                        {log.outcome}
+      {activeSubSection === 'super_admin_health' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-5">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                <RiPulseLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                Live Runtime &amp; Infrastructure Diagnostics
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Reads authenticated server health from <span className="font-mono">/api/admin/health</span> (zero
+                secret values or patient PII exported).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void loadHealthDiagnostics()}
+                disabled={healthLoading}
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                {healthLoading ? 'Refreshing...' : 'Refresh Diagnostics'}
+              </button>
+              <button
+                type="button"
+                onClick={downloadRedactedDiagnostics}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 cursor-pointer"
+              >
+                <RiDownloadLine className="w-3.5 h-3.5" aria-hidden="true" />
+                Download Redacted Report
+              </button>
+            </div>
+          </div>
+
+          {healthError && (
+            <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200">
+              {healthError}
+            </div>
+          )}
+
+          {healthReport && (
+            <>
+              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0D1626] divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
+                <div className="p-5 space-y-1">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Runtime &amp; Uptime</div>
+                  <div className="text-xl font-display font-semibold tabular-nums">
+                    {healthReport.uptimeSeconds}s
+                  </div>
+                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                    Node {healthReport.nodeVersion} · {healthReport.memoryRssMb} MB RSS
+                  </div>
+                </div>
+                <div className="p-5 space-y-1">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Email Transport</div>
+                  <div className="text-xl font-display font-semibold">
+                    {healthReport.mailTransport.configured
+                      ? healthReport.mailTransport.provider.toUpperCase()
+                      : 'Fallback Only'}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {healthReport.mailTransport.configured
+                      ? 'Outbound login link delivery active'
+                      : 'Add RESEND_API_KEY or SMTP secrets'}
+                  </div>
+                </div>
+                <div className="p-5 space-y-1">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Search Verification</div>
+                  <div className="text-xl font-display font-semibold">
+                    {healthReport.searchVerification.google ? 'Google Ready' : 'Needs Token'}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Bing: {healthReport.searchVerification.bing ? 'Configured' : 'Optional'}
+                  </div>
+                </div>
+                <div className="p-5 space-y-1">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Rate Limit Buckets</div>
+                  <div className="text-xl font-display font-semibold tabular-nums">
+                    {healthReport.rateLimiterActiveBuckets} Active
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {healthReport.recentAdminLoginFailures.length} failed admin login(s)
+                  </div>
+                </div>
+              </section>
+
+              <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                    Recent Failed Central Admin Login Attempts
+                  </h3>
+                </div>
+                {healthReport.recentAdminLoginFailures.length === 0 ? (
+                  <div className="p-5 text-xs text-slate-500 dark:text-slate-400">
+                    No failed Central Administration login attempts recorded in this runtime.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                    {healthReport.recentAdminLoginFailures.map((fail, idx) => (
+                      <div key={`${fail.timestamp}-${idx}`} className="px-5 py-3 flex items-center justify-between">
+                        <span className="font-mono text-slate-700 dark:text-slate-200">
+                          Attempted identifier: {fail.username}
+                        </span>
+                        <span className="font-mono text-slate-500 dark:text-slate-400">
+                          {fail.timestamp} · {fail.ip}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+      )}
+
+      {activeSubSection === 'super_admin_comms' && (
+        <div className="space-y-6">
+          {/* Emergency Controls */}
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
+                  <RiErrorWarningLine className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  Maintenance Mode
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Temporarily holds public patient and clinic access while keeping Central Admin online.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onToggleMaintenanceMode}
+                className={`px-3.5 py-2 text-xs font-medium rounded-lg cursor-pointer ${
+                  maintenanceMode
+                    ? 'bg-amber-600 text-white'
+                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {maintenanceMode ? 'Maintenance Mode: ON (Disable)' : 'Enable Maintenance Mode'}
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">
+                  Pause Patient Self-Registrations
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Stops new citizen sign-ups while allowing existing users and private invite links to enter.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onToggleRegistrationsPaused}
+                className={`px-3.5 py-2 text-xs font-medium rounded-lg cursor-pointer ${
+                  registrationsPaused
+                    ? 'bg-amber-600 text-white'
+                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {registrationsPaused ? 'Sign-Ups: PAUSED (Resume)' : 'Pause New Sign-Ups'}
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-50">
+                  Emergency Session Audit Stamp
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Records a high-priority session rotation directive across non-admin facility workspaces.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onForceRevokeNonAdminSessions}
+                className="px-3.5 py-2 text-xs font-medium rounded-lg border border-red-300 dark:border-red-900/70 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+              >
+                Log Session Rotation Directive
+              </button>
+            </div>
+          </section>
+
+          {/* Publish Platform Announcement */}
+          <form
+            onSubmit={handlePublishAnnouncement}
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] p-6 space-y-4"
+          >
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+              <RiMegaphoneLine className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              Publish Platform Announcement Banner
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Headline
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={annTitle}
+                  onChange={(e) => setAnnTitle(e.target.value)}
+                  placeholder="e.g. Scheduled Weekend Maintenance Window"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Category
+                </label>
+                <select
+                  value={annCategory}
+                  onChange={(e) => setAnnCategory(e.target.value as PlatformAnnouncement['category'])}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                >
+                  <option value="General">General</option>
+                  <option value="Important Update">Important Update</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Security">Security</option>
+                  <option value="Emergency">Emergency</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Notice Message
+              </label>
+              <textarea
+                rows={2}
+                required
+                value={annMessage}
+                onChange={(e) => setAnnMessage(e.target.value)}
+                placeholder="Clear plain-language notice visible to signed-in clinics and patients."
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="px-4 py-2 text-xs font-medium rounded-lg bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 cursor-pointer"
+              >
+                Publish Announcement
+              </button>
+            </div>
+          </form>
+
+          {/* Active & Retracted Announcements */}
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1626] overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                Announcement History ({announcements.length})
+              </h3>
+            </div>
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+              {announcements.map((ann) => (
+                <div key={ann.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100">{ann.title}</span>
+                      <span className="px-2 py-0.5 rounded text-[11px] font-mono border border-slate-200 dark:border-slate-700">
+                        {ann.category}
                       </span>
-                    </td>
+                      <span
+                        className={`font-medium ${
+                          ann.active ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'
+                        }`}
+                      >
+                        {ann.active ? 'Live' : 'Retracted'}
+                      </span>
+                    </div>
+                    <p className="text-slate-600 dark:text-slate-300">{ann.message}</p>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Published by {ann.publishedBy} · {ann.publishedAt}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onToggleAnnouncement(ann.id)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer"
+                  >
+                    {ann.active ? 'Retract' : 'Re-Publish'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {activeSubSection === 'super_admin_security' && (
+        <div className="space-y-6">
+          {/* Account Governance with Owner Lockout Prevention */}
+          <section className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0D1626] overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                User &amp; Role Governance (Owner Lockout Protected)
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                The last active Super Admin / Owner account is automatically protected against accidental suspension.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[12px] font-medium text-slate-500 dark:text-slate-400">
+                    <th className="py-3 px-4">Account</th>
+                    <th className="py-3 px-4">Role &amp; Institution</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                  {accounts.map((acc) => {
+                    const isProtectedLastOwner =
+                      acc.role === 'super_admin' && acc.status === 'Active' && activeSuperAdminsCount <= 1;
+                    return (
+                      <tr key={acc.id}>
+                        <td className="py-3 px-4">
+                          <div className="font-semibold text-slate-900 dark:text-slate-100">{acc.fullName}</div>
+                          <div className="font-mono text-slate-500 dark:text-slate-400">{acc.email}</div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="text-slate-800 dark:text-slate-200">{acc.title}</div>
+                          <div className="text-slate-500 dark:text-slate-400">{acc.organisationName}</div>
+                        </td>
+                        <td className="py-3 px-4 font-semibold">
+                          <span
+                            className={
+                              acc.status === 'Active'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : acc.status === 'Suspended'
+                                  ? 'text-red-600 dark:text-red-400'
+                                  : 'text-amber-700 dark:text-amber-400'
+                            }
+                          >
+                            {acc.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          {isProtectedLastOwner ? (
+                            <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400">
+                              Primary Owner (Locked Safe)
+                            </span>
+                          ) : acc.status === 'Active' ? (
+                            <button
+                              type="button"
+                              onClick={() => onUpdateAccountStatus(acc.id, 'Suspended')}
+                              className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                            >
+                              Suspend
+                            </button>
+                          ) : acc.status === 'Suspended' ? (
+                            <button
+                              type="button"
+                              onClick={() => onUpdateAccountStatus(acc.id, 'Active')}
+                              className="px-2.5 py-1 rounded bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-medium cursor-pointer"
+                            >
+                              Restore
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-400">{acc.status}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Security Audit Log */}
+          <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0D1626] overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                Immutable Security &amp; Audit Trail ({auditLogs.length})
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[12px] font-medium text-slate-500 dark:text-slate-400">
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Actor &amp; Facility</th>
+                    <th className="py-3 px-4">Action</th>
+                    <th className="py-3 px-4">Outcome</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                  {auditLogs.map((log) => (
+                    <tr key={log.id}>
+                      <td className="py-3 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                        {log.timestamp}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-slate-900 dark:text-slate-100">{log.actor}</div>
+                        <div className="text-slate-500 dark:text-slate-400">{log.facility}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-mono text-slate-800 dark:text-slate-200">{log.action}</div>
+                        <div className="text-slate-500 dark:text-slate-400">{log.target}</div>
+                        {log.justification && (
+                          <div className="text-red-600 dark:text-red-400 mt-0.5">Reason: {log.justification}</div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 font-semibold">
+                        <span
+                          className={
+                            log.outcome === 'Break-Glass Override'
+                              ? 'text-red-600 dark:text-red-400'
+                              : log.outcome === 'Flagged'
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-emerald-700 dark:text-emerald-400'
+                          }
+                        >
+                          {log.outcome}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

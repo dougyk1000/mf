@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertCircle,
-  Check,
-  GitMerge,
-  Plus,
-  Search,
-  ShieldCheck,
-  UserPlus,
-  X,
-} from 'lucide-react';
+  RiErrorWarningLine as AlertCircle,
+  RiCheckLine as Check,
+  RiGitMergeLine as GitMerge,
+  RiAddLine as Plus,
+  RiSearchLine as Search,
+  RiShieldCheckLine as ShieldCheck,
+  RiUserAddLine as UserPlus,
+  RiCloseLine as X,
+} from '@remixicon/react';
 import { IdentityType, PatientRecord } from '../types/medflow';
 import { SafeImage } from './SafeImage';
 

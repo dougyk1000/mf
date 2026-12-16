@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import {
-  ArrowLeftRight,
-  Building,
-  CheckCircle2,
-  CloudOff,
-  FileCode2,
-  RefreshCw,
-  Shield,
-  Sparkles,
-  Wifi,
-} from 'lucide-react';
+  RiArrowLeftRightLine as ArrowLeftRight,
+  RiHospitalLine as Building,
+  RiCheckboxCircleLine as CheckCircle2,
+  RiCloudOffLine as CloudOff,
+  RiFileCodeLine as FileCode2,
+  RiRefreshLine as RefreshCw,
+  RiShieldLine as Shield,
+  RiSparklingLine as Sparkles,
+  RiWifiLine as Wifi,
+} from '@remixicon/react';
 import {
   AuditLogEntry,
   OfflineSyncItem,

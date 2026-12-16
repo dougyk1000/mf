@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, FileText, FlaskConical, Pill, ShieldCheck } from 'lucide-react';
+import {
+  RiCalendarLine as Calendar,
+  RiCheckboxCircleLine as CheckCircle2,
+  RiFileTextLine as FileText,
+  RiFlaskLine as FlaskConical,
+  RiCapsuleLine as Pill,
+  RiShieldCheckLine as ShieldCheck,
+} from '@remixicon/react';
 import { MedFlowState, PatientRecord } from '../types/medflow';
 import { SafeImage } from './SafeImage';
 

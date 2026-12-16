@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ImageOff } from 'lucide-react';
+import { RiImage2Line as ImageOff } from '@remixicon/react';
 
 interface SafeImageProps {
   src: string;

@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
-  FileCheck2,
-  FilePlus2,
-  History,
-  Lock,
-  Pill,
-  ShieldAlert,
-  Unlock,
-} from 'lucide-react';
+  RiFileCheckLine as FileCheck2,
+  RiFileAddLine as FilePlus2,
+  RiHistoryLine as History,
+  RiLockLine as Lock,
+  RiCapsuleLine as Pill,
+  RiShieldKeyholeLine as ShieldAlert,
+  RiLockUnlockLine as Unlock,
+} from '@remixicon/react';
 import { ClinicalEncounter, PatientRecord, PersonaProfile } from '../types/medflow';
 import { SafeImage } from './SafeImage';
 

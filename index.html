@@ -8,14 +8,10 @@
       name="description"
       content="Connect Zimbabwean hospitals, clinics, pharmacies, labs, and patients with unified EHR, dual-currency USD/ZiG billing, offline sync, and HL7 FHIR referrals."
     />
-    <meta
-      name="keywords"
-      content="MedFlow ZW, Zimbabwe healthcare software, EHR Zimbabwe, hospital management system Zimbabwe, HL7 FHIR Zimbabwe, patient portal Harare Bulawayo, USD ZiG medical billing, MCAZ pharmacy inventory, Douglas Kowo"
-    />
     <meta name="author" content="Douglas Kowo" />
     <meta name="creator" content="Douglas Kowo" />
     <meta name="publisher" content="MedFlow ZW — Douglas Kowo" />
-    <meta name="copyright" content="Copyright © 2026 Douglas Kowo / MedFlow ZW" />
+    <meta name="copyright" content="Copyright © 2026 MedFlow ZW" />
     <meta name="application-name" content="MedFlow ZW" />
     <meta name="apple-mobile-web-app-title" content="MedFlow ZW" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -99,7 +95,7 @@
               "@type": "Person",
               "@id": "https://medflow.zw/#founder",
               "name": "Douglas Kowo",
-              "jobTitle": "Founder & Owner",
+              "jobTitle": "Owner & Founder",
               "email": "douglasnkowo3036@gmail.com"
             },
             "areaServed": {
@@ -120,8 +116,7 @@
             "name": "MedFlow ZW",
             "description": "National-scale multi-tenant healthcare management, electronic health records, and HL7 FHIR interoperability platform for Zimbabwe.",
             "inLanguage": "en-ZW",
-            "publisher": { "@id": "https://medflow.zw/#organization" },
-            "copyrightHolder": { "@id": "https://medflow.zw/#founder" }
+            "publisher": { "@id": "https://medflow.zw/#organization" }
           },
           {
             "@type": "WebApplication",
@@ -138,18 +133,12 @@
             "screenshot": "https://medflow.zw/og-card.jpg",
             "featureList": [
               "Patient self-registration and longitudinal health portal",
-              "Super Admin hospital onboarding and email login link governance",
+              "Central Administration hospital onboarding and email login link governance",
               "SOAP clinical documentation with ICD-10 coding and break-glass audit",
               "Dual-currency USD and ZiG billing with EcoCash, InnBucks, and medical aid claims",
               "MCAZ-aligned batch pharmacy dispensing and laboratory critical alerts",
               "HL7 FHIR R4 inter-facility patient referrals and offline clinic sync"
-            ],
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD",
-              "description": "Free citizen patient portal; institutional tiers for registered hospitals and clinics."
-            }
+            ]
           },
           {
             "@type": "BreadcrumbList",
@@ -180,39 +169,22 @@
                 "item": "https://medflow.zw/interoperability"
               }
             ]
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://medflow.zw/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Who can register directly on MedFlow ZW?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Patients can register directly to access their health portal, prescriptions, lab results, bills, and consent settings. Hospitals and clinics are registered by the Platform Super Admin, and facility staff enter through private email login links."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How are hospitals and clinical staff onboarded securely?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The Platform Super Admin registers each hospital or clinic and emails a private login link to its primary handler. Additional handlers require Super Admin approval, and registered handlers invite doctors, pharmacists, lab scientists, and billing officers via email login links."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Does MedFlow ZW support dual-currency USD and ZiG billing and offline clinics?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. MedFlow ZW supports USD and ZiG invoicing with EcoCash, InnBucks, card, and medical aid claim workflows, alongside encrypted local-first offline queues for rural and low-connectivity clinics."
-                }
-              }
-            ]
           }
         ]
       }
+    </script>
+
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('medflow_zw_theme_v1') || 'system';
+          var isDark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
